@@ -1,4 +1,4 @@
-"""Generate both logos from src/assets/light.svg. Requires Inkscape and Pillow."""
+"""Generate both logos from plugin/assets/light.svg. Requires Inkscape and Pillow."""
 import argparse
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ import tempfile
 
 from PIL import Image
 
-ART = Path(__file__).resolve().parent / "src/assets"
+ART = Path(__file__).resolve().parents[1] / "plugin/assets"
 DARK = {b"#006C64": b"#66E6CF", b"#FFFFFF": b"#053C39", b"#9CF5D7": b"#064F4A"}
 HEX = re.compile(rb"#[A-Fa-f0-9]{6}\b")
 

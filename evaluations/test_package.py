@@ -1,24 +1,24 @@
-"""Run from repository root with python -m unittest discover -s tests -v."""
+"""Run from repository root with python -m unittest discover -s evaluations -v."""
 import hashlib
 import json
 from pathlib import Path
 import re
 import tempfile
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
-ROOT = Path(__file__).resolve().parents[1]
+import validate
+
+HERE = Path(__file__).resolve().parent
 
 
 class ArtifactTests(unittest.TestCase):
     def setUp(self):
-        self.assertTrue((ROOT / "build.py").is_file(), "No plugin builder exists yet")
-        import build
-        self.b = build
-        self.files = build.assemble()
+        self.files = validate.read_plugin()
 
     def test_expected_inventory(self):
-        self.b.validate(self.files)
+        validate.validate(self.files)
         self.assertEqual(len(self.files), 44)
         for role, jobs in [("build", ["diagnose", "draft", "refine", "adapt"]),
                            ("review", ["diagnose", "compare", "tests"])]:
@@ -40,7 +40,7 @@ class ArtifactTests(unittest.TestCase):
             files = []
             for n in range(2):
                 dest = Path(d) / f"{n}.zip"
-                self.b.pack(self.b.assemble(), dest)
+                validate.pack(validate.read_plugin(), dest)
                 files.append(hashlib.sha256(dest.read_bytes()).digest())
                 with ZipFile(dest) as z:
                     self.assertIsNone(z.testzip())
@@ -49,43 +49,41 @@ class ArtifactTests(unittest.TestCase):
                         self.assertEqual(z.read(p), self.files[p])
             self.assertEqual(*files)
 
-    def test_release_folder_and_zip_follow_source(self):
+    def test_local_marketplace_targets_plugin(self):
+        validate.check_marketplace()
         with tempfile.TemporaryDirectory() as d:
-            directory = Path(d) / "prompt-workshop"
-            archive = self.b.release(Path(d))
-            source = directory / "skills/build-prompt/SKILL.md"
-            source.write_text("stale generated copy")
-            self.b.release(Path(d))
-            installed = {p.relative_to(directory).as_posix(): p.read_bytes()
-                         for p in directory.rglob("*") if p.is_file()}
-            self.assertEqual(installed, self.files)
-            with ZipFile(archive) as z:
-                self.assertEqual(installed, {p: z.read(p) for p in z.namelist()})
-            self.b.validate(installed)
+            path = Path(d) / ".agents/plugins/marketplace.json"
+            path.parent.mkdir(parents=True)
+            original = (validate.ROOT.parent / ".agents/plugins/marketplace.json").read_text()
+            path.write_text(original.replace("./plugin", "./moved"))
+            with patch.object(validate, "ROOT", Path(d) / "plugin"), self.assertRaises(ValueError):
+                validate.check_marketplace()
 
-    def test_release_protects_unmanaged_files_and_links(self):
+    def test_reject_extra_files_and_links(self):
         with tempfile.TemporaryDirectory() as d:
-            output = Path(d) / "dist"
-            directory = output / "prompt-workshop"
-            directory.mkdir(parents=True)
-            extra = directory / "notes.txt"
+            root = Path(d)
+            extra = root / "notes.txt"
             extra.write_text("preserve")
+            with self.assertRaisesRegex(ValueError, "notes.txt"):
+                validate.validate({**self.files, **validate.read_plugin(root)})
+            (root / "plugin.json").symlink_to(extra)
+            with self.assertRaisesRegex(ValueError, "Symlink"):
+                validate.read_plugin(root)
+            link = root / "export.zip"
+            link.symlink_to(extra)
             with self.assertRaises(ValueError):
-                self.b.release(output)
+                validate.pack(self.files, link)
+            with self.assertRaises(ValueError):
+                validate.pack(self.files, validate.ROOT / "export.zip")
             self.assertEqual(extra.read_text(), "preserve")
-            original = extra.rename(Path(d) / "original")
-            (directory / "plugin.json").symlink_to(original)
-            with self.assertRaises(ValueError):
-                self.b.release(output)
-            self.assertEqual(original.read_text(), "preserve")
 
     def test_reject_duplicate_skill_descriptions(self):
         files = self.files.copy()
-        for role in self.b.WORKFLOWS:
+        for role in validate.WORKFLOWS:
             path = f"skills/{role}/SKILL.md"
             files[path] = re.sub(rb"(?m)^description: .*", b"description: Use when a prompt is mentioned.", files[path])
         with self.assertRaisesRegex(ValueError, "descriptions"):
-            self.b.validate(files)
+            validate.validate(files)
 
     def test_negative_fixtures(self):
         sk = "skills/build-prompt/SKILL.md"
@@ -108,31 +106,31 @@ class ArtifactTests(unittest.TestCase):
                 self.assertIn(old, files[path])
                 files[path] = files[path].replace(old, new, 1)
                 with self.assertRaises(ValueError):
-                    self.b.validate(files)
+                    validate.validate(files)
 
     def test_bad_payloads(self):
-        for path in ["tests/cases.json", "../extra", "/tmp/stray",
+        for path in ["evaluations/cases.json", "../extra", "/tmp/stray",
                      ".env", "skills/build-prompt/scripts/run.py", "mcp.json"]:
             with self.subTest(path=path):
                 with self.assertRaises(ValueError):
-                    self.b.validate(dict(self.files, **{path: b"unwanted"}))
+                    validate.validate(dict(self.files, **{path: b"unwanted"}))
         for name in ["assets/dark.svg", "skills/review-prompt/references/models/qwen.md"]:
             with self.assertRaises(ValueError):
-                self.b.validate({p: v for p, v in self.files.items() if p != name})
+                validate.validate({p: v for p, v in self.files.items() if p != name})
 
     def test_invalid_release_and_profile_date(self):
         manifest = json.loads(self.files["plugin.json"])
         manifest["version"] = "one"
         with self.assertRaisesRegex(ValueError, "release version"):
-            self.b.check_manifest({**self.files, "plugin.json": json.dumps(manifest).encode()})
+            validate.check_manifest({**self.files, "plugin.json": json.dumps(manifest).encode()})
         model = "skills/build-prompt/references/models/gemma.md"
         invalid = re.sub(rb"Checked \d{4}-\d{2}-\d{2}", b"Checked invalid", self.files[model])
         with self.assertRaisesRegex(ValueError, "gemma.md"):
-            self.b.check_skill({**self.files, model: invalid}, "build-prompt")
+            validate.check_skill({**self.files, model: invalid}, "build-prompt")
 
     def test_acceptance_records(self):
-        spec = json.loads((ROOT / "tests/cases.json").read_text())
-        self.assertEqual(set(spec["entries"]), {"none", *self.b.WORKFLOWS})
+        spec = json.loads((HERE / "cases.json").read_text())
+        self.assertEqual(set(spec["entries"]), {"none", *validate.WORKFLOWS})
         cases = spec["cases"]
         self.assertTrue(cases)
         for case in cases:
@@ -148,13 +146,13 @@ class ArtifactTests(unittest.TestCase):
 
     def test_no_test_content_ships(self):
         text = b"\n".join(v for p,v in self.files.items() if not p.endswith(".png")).decode()
-        cases = json.loads((ROOT / "tests/cases.json").read_text())["cases"]
+        cases = json.loads((HERE / "cases.json").read_text())["cases"]
         for case in cases:
             for key in ("request", "expect", "fail"):
                 self.assertNotIn(case[key], text)
 
     def test_review_followups(self):
-        cases = json.loads((ROOT / "tests/cases.json").read_text())["cases"]
+        cases = json.loads((HERE / "cases.json").read_text())["cases"]
         by_id = {case["id"]: case for case in cases}
         parents = []
         for case in cases:
@@ -169,7 +167,7 @@ class ArtifactTests(unittest.TestCase):
         self.assertGreater(len(parents), len(set(parents)), "Need two rewrites of one review")
 
     def test_routing_pairs_keep_the_same_task(self):
-        cases = json.loads((ROOT / "tests/cases.json").read_text())["cases"]
+        cases = json.loads((HERE / "cases.json").read_text())["cases"]
         by_id = {case["id"]: case for case in cases}
         for direct, standalone in [("P01", "T07"), ("P02", "P06")]:
             with self.subTest(direct=direct, standalone=standalone):
@@ -185,10 +183,12 @@ class ArtifactTests(unittest.TestCase):
         self.assertEqual(by_id["T08"]["after"], "T07")
 
     def test_shared_safety_and_references(self):
-        shared = (ROOT / "src/common.md").read_bytes().strip()
-        for name in ("build-prompt", "review-prompt"):
-            self.assertEqual(self.files[f"skills/{name}/SKILL.md"].count(shared), 1)
-        for ref in self.b.COMMON:
+        for name in validate.WORKFLOWS:
+            path = f"skills/{name}/SKILL.md"
+            changed = self.files[path].replace(b"## Protect scope", b"## Scope")
+            with self.assertRaisesRegex(ValueError, "Shared rules drift"):
+                validate.validate({**self.files, path: changed})
+        for ref in validate.COMMON:
             self.assertEqual(self.files[f"skills/build-prompt/references/{ref}"],
                              self.files[f"skills/review-prompt/references/{ref}"])
 
@@ -205,10 +205,10 @@ class ArtifactTests(unittest.TestCase):
             self.assertEqual(struct.unpack(">II", logo[16:24]), (512, 512))
             self.assertIn(b'id="bulb"', self.files[f"assets/{theme}.svg"])
             with self.assertRaises(ValueError):
-                self.b.validate(dict(self.files, **{f"assets/{theme}.png": logo[:-10]}))
+                validate.validate(dict(self.files, **{f"assets/{theme}.png": logo[:-10]}))
 
     def test_reject_bad_subtitle(self):
         manifest = json.loads(self.files["plugin.json"])
         manifest["extensions"]["com.openai"]["interface"]["shortDescription"] = "A" * 31
         with self.assertRaises(ValueError):
-            self.b.validate(dict(self.files, **{"plugin.json": json.dumps(manifest).encode()}))
+            validate.validate(dict(self.files, **{"plugin.json": json.dumps(manifest).encode()}))

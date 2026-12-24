@@ -1,4 +1,4 @@
-"""Validate Prompt Workshop and build a portable plugin folder and matching ZIP."""
+"""Validate the installable Prompt Workshop plugin and optionally export a ZIP."""
 import argparse
 from datetime import date
 import hashlib
@@ -16,8 +16,8 @@ import yaml
 
 import icons
 
-ROOT = Path(__file__).resolve().parent
-SRC = ROOT / "src"
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent / "plugin"
 WORKFLOWS = {"build-prompt": ("draft", "refine", "adapt"),
              "review-prompt": ("compare", "tests")}
 SHARED = {
@@ -28,7 +28,7 @@ SHARED = {
 }
 COMMON = ["core.md"] + [f"{group}/{key}.md" for group, keys in SHARED.items() for key in keys]
 ART = ["assets/" + name + ext for name in ("light", "dark") for ext in (".svg", ".png")]
-SCHEMA = Draft202012Validator(json.loads((ROOT / "tests/manifest.schema.json").read_bytes()))
+SCHEMA = Draft202012Validator(json.loads((HERE / "manifest.schema.json").read_bytes()))
 
 
 def require(condition, message):
@@ -36,26 +36,24 @@ def require(condition, message):
         raise ValueError(message)
 
 
-def read(name):
-    path = SRC / name
-    require(path.resolve().is_relative_to(SRC.resolve()), f"Path outside source: {name}")
-    require(not any(p.is_symlink() for p in [path, *path.parents] if p.is_relative_to(SRC)),
-            f"Symlink in source: {name}")
-    return path.read_bytes()
-
-
-def assemble():
-    """Copy only the explicit inventory. Common source is never looked up at runtime."""
-    files = {path: read(path) for path in ["plugin.json", *ART]}
-    common = read("common.md").strip()
-    for role, workflows in WORKFLOWS.items():
-        prefix = f"skills/{role}/"
-        template = read(f"{role}/SKILL.md")
-        require(template.count(b"{{SHARED}}") == 1, f"Missing shared rule slot: {role}")
-        files[prefix + "SKILL.md"] = template.replace(b"{{SHARED}}", common)
-        for name in COMMON + [f"workflows/{job}.md" for job in workflows]:
-            files[prefix + "references/" + name] = read("references/" + name)
+def read_plugin(root=ROOT):
+    """Read the actual installation tree without following symbolic links."""
+    require(root.is_dir() and not root.is_symlink(), f"Invalid plugin directory: {root}")
+    files = {}
+    for path in root.rglob("*"):
+        require(not path.is_symlink(), f"Symlink in plugin: {path}")
+        if path.is_dir() or path.name == ".DS_Store":
+            continue
+        require(path.is_file(), f"Invalid plugin file: {path}")
+        files[path.relative_to(root).as_posix()] = path.read_bytes()
     return files
+
+
+def check_marketplace():
+    market = json.loads((ROOT.parent / ".agents/plugins/marketplace.json").read_bytes())
+    sources = [p["source"] for p in market["plugins"] if p["name"] == "prompt-workshop"]
+    require(market["name"] == "prompt-workshop-local" and
+            sources == [{"source": "local", "path": "./plugin"}], "Invalid local marketplace")
 
 
 def check_manifest(files):
@@ -117,7 +115,10 @@ def check_skill(files, name):
     desc = meta["description"]
     require(isinstance(desc, str) and desc.startswith("Use when ") and
             desc.removeprefix("Use when ").strip() and len(desc) <= 1024, name)
-    require(body.count(read("common.md").strip().decode()) == 1, "Shared rules drift")
+    start, end = "## Analyze the request", "## Choose the primary workflow"
+    require(body.count(start) == body.count(end) == 1 and body.index(start) < body.index(end),
+            "Missing shared instructions")
+    shared = body[body.index(start):body.index(end)]
     visited, pending = set(), [entry]
     while pending:
         path = pending.pop()
@@ -137,7 +138,7 @@ def check_skill(files, name):
                     and str(dest) in files, f"Unresolved local link in {path}: {link}")
             pending.append(str(dest))
     require(visited == {p for p in files if p.startswith(prefix)}, "Unreachable references")
-    return " ".join(desc.casefold().split())
+    return " ".join(desc.casefold().split()), shared
 
 
 def validate(files):
@@ -150,61 +151,43 @@ def validate(files):
     require(set(files) == expected, f"Unexpected inventory: {set(files) ^ expected}")
     check_manifest(files)
     check_icons(files)
-    descriptions = {check_skill(files, role) for role in WORKFLOWS}
-    require(len(descriptions) == len(WORKFLOWS), "Skill descriptions must be distinct")
+    descriptions, shared = zip(*(check_skill(files, role) for role in WORKFLOWS))
+    require(len(set(descriptions)) == len(WORKFLOWS), "Skill descriptions must be distinct")
+    require(len(set(shared)) == 1, "Shared rules drift")
     for ref in COMMON:
-        require(all(files[f"skills/{role}/references/{ref}"] == read("references/" + ref)
-                    for role in WORKFLOWS), f"Shared reference differs: {ref}")
+        copies = {files[f"skills/{role}/references/{ref}"] for role in WORKFLOWS}
+        require(len(copies) == 1, f"Shared reference differs: {ref}")
 
 
 def pack(files, destination):
     validate(files)
     destination = Path(destination)
+    require(destination.suffix == ".zip" and not destination.is_symlink()
+            and not destination.resolve().is_relative_to(ROOT.resolve()),
+            "Choose a ZIP path outside plugin/")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    with ZipFile(destination, "w") as archive:
-        for name, data in sorted(files.items()):
-            record = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
-            record.external_attr = 0o100644 << 16
-            archive.writestr(record, data, compress_type=ZIP_DEFLATED, compresslevel=9)
-    with ZipFile(destination) as archive:
-        require(archive.testzip() is None and len(archive.namelist()) == len(files), "Invalid ZIP")
-        require({p: archive.read(p) for p in archive.namelist()} == files, "ZIP mismatch")
-
-
-def release(output):
-    """Refresh generated files only. Refuse to mix unrelated content into the plugin."""
-    files = assemble()
-    folder = output / "prompt-workshop"
-    archive = output / "prompt-workshop.zip"
-    for path in (output, folder, archive):
-        require(not path.is_symlink(), f"Refusing output symlink: {path}")
-    directories = {parent for name in files for parent in Path(name).parents}
-    for path in folder.rglob("*"):
-        rel = path.relative_to(folder)
-        require(not path.is_symlink() and
-                ((path.is_file() and rel.as_posix() in files) or
-                 (path.is_dir() and rel in directories)), f"Unmanaged output: {path}")
-
-    output.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(dir=output) as tmp:
-        staged = Path(tmp) / archive.name
-        pack(files, staged)
-        with ZipFile(staged) as z:
-            z.extractall(tmp)
-        for name in files:
-            target = folder / name
-            target.parent.mkdir(parents=True, exist_ok=True)
-            (Path(tmp) / name).replace(target)
-        staged.replace(archive)
-    return archive
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+        staged = Path(tmp) / destination.name
+        with ZipFile(staged, "w") as archive:
+            for name, data in sorted(files.items()):
+                record = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+                record.external_attr = 0o100644 << 16
+                archive.writestr(record, data, compress_type=ZIP_DEFLATED, compresslevel=9)
+        with ZipFile(staged) as archive:
+            require(archive.testzip() is None and len(archive.namelist()) == len(files), "Invalid ZIP")
+            require({p: archive.read(p) for p in archive.namelist()} == files, "ZIP mismatch")
+        staged.replace(destination)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, help="Write only a ZIP to this path")
+    parser.add_argument("--out", type=Path, help="Also write a portable ZIP outside plugin/")
     out = parser.parse_args().out
+    check_marketplace()
+    files = read_plugin()
     if out is None:
-        out = release(ROOT / "dist")
+        validate(files)
+        print(f"Validated {len(files)} files in {ROOT}")
     else:
-        pack(assemble(), out)
-    print(hashlib.sha256(out.read_bytes()).hexdigest(), out)
+        pack(files, out)
+        print(hashlib.sha256(out.read_bytes()).hexdigest(), out)

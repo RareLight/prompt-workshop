@@ -4,6 +4,24 @@
 
 A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
+[Install](#install) · [Try it](#try-it) · [Contribute](CONTRIBUTING.md) · [Validate](evaluations/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY.md)
+
+## Install
+
+The [RareLight marketplace](https://github.com/RareLight/plugin-marketplace) installs `plugin/` directly from `main` using the [plugin manifest](plugin/plugin.json). To use a local checkout, follow the steps below.
+
+You need Git and a Codex CLI with `codex plugin` support. The plugin requires no build step or Python environment.
+
+```sh
+git clone https://github.com/RareLight/prompt-workshop.git
+cd prompt-workshop
+codex plugin marketplace add "$PWD"
+codex plugin add prompt-workshop@prompt-workshop-local
+codex plugin list --marketplace prompt-workshop-local --json
+```
+
+Check that `prompt-workshop@prompt-workshop-local` is installed and enabled. Keep the checkout in place and open a fresh Codex chat.
+
 ## Try it
 
 Select **Prompt Workshop** and paste a draft or describe your goal. **Build** checks the intent, evidence, constraints and likely failure points, then returns a copyable prompt in the same reply. It can pause for a decision that materially affects correctness or permission. Ask for findings too if you want to see why changes matter.
@@ -46,76 +64,13 @@ For a migration, include the original rules for missing values. A reusable templ
 
 Local model support means you can use the resulting instructions with your local runner. The service hosting the authoring chat still handles what you paste here. A prompt cannot enforce permissions or guarantee execution. Use application-level safeguards for consequential actions.
 
-## What to edit
+## Update or remove
 
-`src/` is the only editable source for the installed plugin. The [RareLight marketplace](https://github.com/RareLight/plugin-marketplace) reads the generated [plugin directory](dist/prompt-workshop/) directly from `main`. Edit the matching source file and rebuild to refresh both skill trees.
+From your checkout, run `git pull --ff-only` and repeat `codex plugin add prompt-workshop@prompt-workshop-local` to refresh the installed copy. To remove it, run `codex plugin remove prompt-workshop@prompt-workshop-local`. Your checkout stays intact.
 
-| Source | Purpose |
-| --- | --- |
-| `src/plugin.json` | Portable manifest, presentation, starter prompts and version |
-| `src/build-prompt/SKILL.md` and `src/review-prompt/SKILL.md` | Separate entry points and output rules |
-| `src/common.md` | Safety, fidelity and guidance on level of detail shared by both entries |
-| `src/references/core.md` | On-demand index for the destination and applicable checks |
-| `src/references/workflows/` | Shared diagnosis plus drafting, refinement and adaptation for Build or comparison and test design for Review |
-| `src/references/{models,hosts,checks}/` | Shared model profiles, host guidance and checks |
-| `src/assets/light.svg` | Master geometry and light palette. Dark SVG and PNGs derive from this drawing. |
-| `icons.py` | Palette mapping, SVG generation and PNG export through Inkscape |
-| `build.py` | Assembly, validation and generation of the plugin directory and reproducible ZIP |
-| `tests/test_*.py` and `tests/manifest.schema.json` | Offline validation and pinned manifest schema |
-| `tests/cases.json` | Synthetic authoring requests and reviewer criteria |
-| `tests/scope_probe.py` | Synthetic date and ID checks for answers to generated prompts |
-| [CHECKLIST.md](CHECKLIST.md) | Release and deployment checks |
+## Contribute
 
-The model profiles cover GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, Qwen4-35B-A3B and Gemma 4 IT. Additional versions use portable behavior for unverified features. Hosts include ChatGPT, Codex, API clients and local runners. Each target profile links to its primary sources. Before changing a model profile, verify the exact model and endpoint, update the date and source, then run both skills on relevant cases.
-
-## Rebuild from source
-
-Use `dist/prompt-workshop/` for local clients or `dist/prompt-workshop.zip` for imports. Rebuilding updates these outputs. Update installed copies separately.
-
-Use Python 3.10 or newer. The package itself requires no Python environment. The development commands below run from the directory containing this file.
-
-```sh
-python -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python -m unittest discover -s tests -v
-python build.py
-```
-
-Rebuild for every release. Review and commit `dist/prompt-workshop/` with the source changes so a GitHub install gets the same files as a local build. CI runs the tests, rebuilds the directory and checks it against the commit, including newly generated files. Generated ZIPs stay ignored. Attach a reviewed ZIP to a GitHub release if needed.
-
-The folder and ZIP have identical contents. Each includes a root `plugin.json`, four icons in `assets/` and two self-contained trees in `skills/`. Tests, reports and development tools stay outside the plugin. The official [Agent Plugins 1.0 manifest schema](https://agent-plugins.org/schemas/1.0.0/plugin.schema.json) is pinned for offline checks.
-
-The default build refreshes generated files in place. If it finds unexpected files or symbolic links inside the plugin directory, inspect them and move anything you need to keep outside that directory before rebuilding. Use `python build.py --out /path/to/output.zip` for a ZIP-only build.
-
-### Change the artwork
-
-Install Inkscape for PNG export. Edit the shapes once in `src/assets/light.svg`. For color changes also adjust the three hexadecimal substitutions in `icons.py` and the two brand values in the manifest. Run `python icons.py` followed by `python icons.py --check`. The second command compares the exported 512 × 512 images to new renders. Both use the same 128-unit viewBox. A changed path, transform or stroke width in the dark SVG fails validation. PNG edge pixels may vary between renderer versions. Use the same Inkscape version for pixel comparisons.
-
-## Test boundaries
-
-The automated suite validates packages, the structure of [the acceptance cases](tests/cases.json) and the offline grader. Start each independent request in a fresh conversation with the candidate skills. For cases with `after`, retain the specified request and the full answer from that version. Keep grading criteria and other trials hidden from the author. Record the selected skill, actual response, grade and evidence for any failure or unresolved decision. Keep raw outputs, private examples and prior findings outside Git. The local `tests/runs/` directory is ignored.
-
-### Targeted regressions
-
-Run P01 in one turn and compare with T07 followed by T08 in a separate session. Use the same quality criteria for both final prompts. P02 and P06 differ only by explicit skill selection. P03 through P05 cover a pasted draft, a goal and a deferred rewrite. P07 and P08 check comparison and a blocking conflict.
-
-Check D10 for a correctly excluded item, D11 and D12 for rolling and completed months, and D13 for compression with a protected example. Use D03 and D04 to verify requested depth, D08 for safeguards and R01 for ordinary editing.
-
-For D11 and D12, test each generated prompt separately with the following synthetic batches. Substitute the printed JSON at the input slot in a fresh session for each trial. Save the raw model response, including any extra text. The grader reads that response from standard input.
-
-```sh
-python tests/scope_probe.py
-python tests/scope_probe.py --check D11 < D11.json
-python tests/scope_probe.py --empty
-python tests/scope_probe.py --empty --check D11 < D11-empty.json
-```
-
-Repeat with D12. The mixed batches produce equal counts but different IDs under the two windows. The empty variant has records and no eligible IDs. The grader checks the JSON contract and exact ID membership and multiplicity, ignoring order. It runs offline and never calls a model. Review meaning, repetition and permissions separately.
-
-R07 checks whether a proposed test distinguishes actual payment from misleading evidence. R10 explicitly supplies the literal receipt text whose preservation it grades.
-
-A package check cannot establish how an installed host selects skills or how the downstream model follows the generated text. For downstream validation use synthetic records, fixed runner settings and mock writes. Never use real payments, uploads or credentials as a test fixture.
+See the [contributor guide](CONTRIBUTING.md) for the file layout and release steps. The [validation guide](evaluations/README.md) covers package checks, synthetic requests and the offline grader.
 
 ## License
 

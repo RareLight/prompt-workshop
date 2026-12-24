@@ -9,14 +9,13 @@ venv/
 
 # Builds and packaging
 /build/
-/dist/*
-!/dist/prompt-workshop/
+/dist/
 *.zip
 *.egg-info/
 .eggs/
 
 # Local evaluation records and release archives
-/tests/runs/
+/evaluations/runs/
 /archives/
 
 # Testing, coverage and code quality

@@ -5,12 +5,12 @@ import unittest
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-ART = ROOT / "src/assets"
+ART = ROOT / "plugin/assets"
 
 
 class Icons(unittest.TestCase):
     def test_palette_only(self):
-        self.assertTrue((ROOT/"icons.py").is_file(), "Missing single-source theme renderer")
+        self.assertTrue((ROOT/"evaluations/icons.py").is_file(), "Missing single-source theme renderer")
         import icons
         a = (ART/"light.svg").read_bytes()
         b = (ART/"dark.svg").read_bytes()
