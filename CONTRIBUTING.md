@@ -33,9 +33,13 @@ Install the [development dependencies](evaluations/README.md) and Inkscape for P
 
 ## Deployment
 
-- [ ] Verify the manifest version, both skills, references and assets in `plugin/` on GitHub's `main` branch before syncing the marketplace.
+- [ ] Verify the manifest version, both skills, references and assets in `plugin/` in the release commit before pushing to `main`.
 - [ ] Confirm automatic discovery alongside the intended client's other skills. Include single and combined requests.
 - [ ] Compare candidate and baseline on held-out tasks with fixed model, runner, tools, fixtures and settings. Reset state per trial. Use synthetic data and mock actions.
 - [ ] Check the installed version, references and assets after an authorized update. Keep evidence of deployment separate from local build results.
 
-After publishing, [refresh the marketplace copy](https://github.com/RareLight/plugin-marketplace#maintenance) from the released `plugin/` directory.
+## Automatic marketplace publication
+
+Increase `version` in [plugin.json](plugin/plugin.json) and update the README and changelog in the same push to `main`. Once the package checks pass, GitHub Actions publishes that commit’s `plugin/` directory and updates the marketplace link. The marketplace then creates a GitHub Release with an installable ZIP. Pull requests and unchanged versions skip automatic publication.
+
+For recovery, run the package workflow manually on `main`. It revalidates the current commit and publishes only a newer version. See [marketplace maintenance](https://github.com/RareLight/plugin-marketplace#maintenance) for release retries and deploy key rotation.

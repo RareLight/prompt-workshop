@@ -1,6 +1,6 @@
 name: Check Prompt Workshop package
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -8,9 +8,12 @@ permissions:
 jobs:
   package:
     runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.bump.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:
@@ -18,3 +21,47 @@ jobs:
       - run: python -m pip install -r evaluations/requirements.txt
       - run: python evaluations/validate.py
       - run: python -m unittest discover -s evaluations -v
+      - name: Detect a release on main
+        id: bump
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'RareLight/prompt-workshop'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          python - <<'PY'
+          import json, os, subprocess
+
+          def version(ref):
+              raw = subprocess.check_output(["git", "show", f"{ref}:plugin/plugin.json"])
+              return tuple(map(int, json.loads(raw)["version"].split(".")))
+
+          previous = version(os.environ["BEFORE"])
+          current = version("HEAD")
+          if current < previous:
+              raise SystemExit("Plugin version decreased on main")
+          if current > previous:
+              with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                  print("version=" + ".".join(map(str, current)), file=output)
+          else:
+              print("Version unchanged, skipping publication.")
+          PY
+
+  publish:
+    needs: package
+    if: >-
+      github.repository == 'RareLight/prompt-workshop' && github.ref == 'refs/heads/main' &&
+      (needs.package.outputs.version != '' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the marketplace
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: RareLight/plugin-marketplace
+          ref: main
+          ssh-key: ${{ secrets.MARKETPLACE_DEPLOY_KEY }}
+      - name: Publish the validated commit if newer
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: python3 .github/scripts/publish.py
