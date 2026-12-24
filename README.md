@@ -1,6 +1,6 @@
 # Prompt Workshop
 
-**0.9.1** • Skills-only plugin for writing and reviewing LLM prompts
+**0.9.2** • Skills-only plugin for writing and reviewing LLM prompts
 
 A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
@@ -8,7 +8,7 @@ A short edit should stay short. An agent prompt that could cause a payment or up
 
 ## Install
 
-The [RareLight marketplace](https://github.com/RareLight/plugin-marketplace) installs `plugin/` directly from `main` using the [plugin manifest](plugin/plugin.json). To use a local checkout, follow the steps below.
+The [RareLight marketplace](https://github.com/RareLight/plugin-marketplace) bundles a verified copy of [this package](plugin/plugin.json) so you can preview it before installing. To use a local checkout, follow the steps below.
 
 You need Git and a Codex CLI with `codex plugin` support. The plugin requires no build step or Python environment.
 

@@ -2,7 +2,7 @@
 
 ## Where changes belong
 
-Edit [`plugin/`](plugin/) directly. The marketplace installs this directory and each skill carries its own references.
+Edit [`plugin/`](plugin/) directly. Each skill carries its own references.
 
 | Path | Responsibility |
 | --- | --- |
@@ -37,3 +37,5 @@ Install the [development dependencies](evaluations/README.md) and Inkscape for P
 - [ ] Confirm automatic discovery alongside the intended client's other skills. Include single and combined requests.
 - [ ] Compare candidate and baseline on held-out tasks with fixed model, runner, tools, fixtures and settings. Reset state per trial. Use synthetic data and mock actions.
 - [ ] Check the installed version, references and assets after an authorized update. Keep evidence of deployment separate from local build results.
+
+After publishing, [refresh the marketplace copy](https://github.com/RareLight/plugin-marketplace#maintenance) from the released `plugin/` directory.

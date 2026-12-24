@@ -17,6 +17,16 @@ class ArtifactTests(unittest.TestCase):
     def setUp(self):
         self.files = validate.read_plugin()
 
+    def test_publisher_details(self):
+        manifest = json.loads(self.files["plugin.json"])
+        ui = manifest["extensions"]["com.openai"]["interface"]
+        project = "https://github.com/RareLight/prompt-workshop"
+        self.assertEqual(manifest["author"]["name"], "RareLight")
+        self.assertEqual(ui["developerName"], manifest["author"]["name"])
+        self.assertEqual(ui["websiteURL"], project)
+        self.assertEqual(ui["privacyPolicyURL"], project + "/blob/main/PRIVACY.md")
+        self.assertTrue((Path(__file__).resolve().parents[1] / "PRIVACY.md").is_file())
+
     def test_expected_inventory(self):
         validate.validate(self.files)
         self.assertEqual(len(self.files), 44)

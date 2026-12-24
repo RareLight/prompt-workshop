@@ -1,14 +1,24 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-workshop",
-  "version": "0.9.1",
+  "version": "0.9.2",
   "description": "Analyze a goal or draft and build a better LLM prompt in one step. Request a standalone review for findings only.",
+  "author": {
+    "name": "RareLight",
+    "url": "https://github.com/RareLight"
+  },
+  "homepage": "https://github.com/RareLight/prompt-workshop",
+  "repository": "https://github.com/RareLight/prompt-workshop",
+  "license": "AGPL-3.0-only",
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Prompt Workshop",
         "shortDescription": "Build and review prompts",
         "longDescription": "Share a goal or draft to get a copyable prompt that preserves your constraints. Choose Review or ask for findings only to keep the draft unchanged. Includes guidance for hosted agents and local models. Prompt Workshop does not run the task in your prompt.",
+        "developerName": "RareLight",
+        "websiteURL": "https://github.com/RareLight/prompt-workshop",
+        "privacyPolicyURL": "https://github.com/RareLight/prompt-workshop/blob/main/PRIVACY.md",
         "category": "Productivity",
         "capabilities": [
           "Interactive"
