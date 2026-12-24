@@ -1,0 +1,24 @@
+name: Check Prompt Workshop package
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - name: Check committed plugin against a fresh build
+        run: |
+          python build.py
+          git add --force --all -- dist/prompt-workshop/
+          git diff --cached --exit-code HEAD -- dist/prompt-workshop/

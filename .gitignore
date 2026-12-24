@@ -1,0 +1,40 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Builds and packaging
+/build/
+/dist/*
+!/dist/prompt-workshop/
+*.zip
+*.egg-info/
+.eggs/
+
+# Local evaluation records and release archives
+/tests/runs/
+/archives/
+
+# Testing, coverage and code quality
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.hypothesis/
+.mypy_cache/
+.ruff_cache/
+
+# Local editor and operating system files
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp
