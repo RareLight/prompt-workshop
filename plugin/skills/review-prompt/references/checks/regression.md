@@ -4,7 +4,7 @@ Use the smallest cases that could disprove success. In a review, one input can e
 
 For extraction or classification, vary the smallest detail that changes the correct answer. Include a plausible lookalike and vary irrelevant features such as order or magnitude to expose shortcuts. Use synthetic values and mock writes.
 
-For full coverage, replace one expected ID with a repeat of another. The total still matches. Test an out-of-scope ID and an empty eligible set. Compare each requested unit across groups, preserving legitimate repetitions such as different versions of the same record.
+For full coverage, replace one expected ID with a repeat of another. The total still matches. Test an out-of-scope ID and an empty eligible set. Compare each requested unit across groups with the original inventory, filtered for that output. A reader can skip a batch and still account for everything it saw. Preserve legitimate repetitions such as different versions of one record.
 
 For a date filter, try the cutoff and a date just outside it. Choose a reference date where a rolling interval, a fixed number of days and the previous calendar period would give different results.
 

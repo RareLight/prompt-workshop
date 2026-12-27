@@ -8,6 +8,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
+import check_install
 import validate
 
 HERE = Path(__file__).resolve().parent
@@ -68,6 +69,16 @@ class ArtifactTests(unittest.TestCase):
             path.write_text(original.replace("./plugin", "./moved"))
             with patch.object(validate, "ROOT", Path(d) / "plugin"), self.assertRaises(ValueError):
                 validate.check_marketplace()
+
+    def test_discovery_requires_both_enabled_skills_from_this_install(self):
+        root = validate.ROOT
+        skills = [dict(name="prompt-workshop:" + role, enabled=True,
+                       path=str(root / "skills" / role / "SKILL.md")) for role in validate.WORKFLOWS]
+        check_install.verify_skills(root, skills)
+        for invalid in (skills[:1], skills + skills[:1], [dict(skills[0], enabled=False), skills[1]],
+                        [dict(skills[0], path=str(HERE / "SKILL.md")), skills[1]]):
+            with self.subTest(skills=invalid), self.assertRaises(ValueError):
+                check_install.verify_skills(root, invalid)
 
     def test_reject_extra_files_and_links(self):
         with tempfile.TemporaryDirectory() as d:
@@ -191,6 +202,26 @@ class ArtifactTests(unittest.TestCase):
                 self.assertNotEqual(front, other)
                 self.assertEqual(task, comparison)
         self.assertEqual(by_id["T08"]["after"], "T07")
+
+    def test_clarification_controls_share_the_draft(self):
+        cases = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}
+        controls = [cases[f"Q{i:02}"] for i in range(1, 7)]
+        self.assertEqual({c["entry"] for c in controls}, {"review-prompt"})
+        base = controls[0]["request"]
+        for case in controls[1:5]:
+            with self.subTest(case=case["id"]):
+                self.assertTrue(case["request"].startswith(base + " "))
+        self.assertEqual(len({c["request"] for c in controls}), len(controls))
+
+    def test_inventory_controls_share_the_same_audit(self):
+        cases = json.loads((HERE / "cases.json").read_text())["cases"]
+        by_id = {case["id"]: case for case in cases}
+        summary, inventory = by_id["F20"], by_id["F21"]
+        self.assertEqual(summary["entry"], inventory["entry"])
+        self.assertEqual(summary["target"], inventory["target"])
+        common = summary["request"] + " "
+        self.assertTrue(inventory["request"].startswith(common))
+        self.assertTrue(inventory["request"][len(common):].strip())
 
     def test_shared_safety_and_references(self):
         for name in validate.WORKFLOWS:

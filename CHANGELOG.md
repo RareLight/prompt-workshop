@@ -1,5 +1,15 @@
 # Prompt Workshop release history
 
+## 1.0.0
+
+- Build derives reusable prompts from contrasting examples and preserves exceptions and permissions when shortening a draft.
+- Build checks which decisions change in a revision and asks which outcome to preserve when binding requirements conflict.
+- Build keeps inventory checks internal unless the requested output needs them. Gemma extraction prompts default to labeled lines for human readers and preserve requested structured formats.
+- Review tests plausible counterexamples and traces reported failures through the input, raw answer and final result.
+- Review asks about missing evidence while preserving settled decisions and requests for no questions.
+- Added an isolated Codex installation and skill discovery check.
+- Added synthetic authoring cases, paired trials and offline checks for downstream answers. The installed plugin still contains only the two skills, manifest and artwork.
+
 ## 0.9.2
 
 - Added RareLight as the publisher and linked the project website and privacy notice in the plugin details.

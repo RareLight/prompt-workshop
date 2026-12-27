@@ -2,7 +2,7 @@
 
 Checked 2026-12-23 • Gemma 4 instruction-tuned variants • Reference chat format and Transformers
 
-Write one bounded task with explicit evidence, output shape and missing-value behavior. For documents and images, refer to the relevant row, adjacent label or region. Require visible support for each field and a clear unreadable result. When a required pair is incomplete, do not silently join fields across rows.
+Write one bounded task with explicit evidence, output shape and missing-value behavior. For documents and images, refer to the relevant row, adjacent label or region. Default to plain labeled lines for a person reading extracted fields. Use structured output when requested or needed by the receiving application. Require visible support for each field and a clear unreadable result. When a required pair is incomplete, do not silently join fields across rows.
 
 **Runner advice** • Use the matching Gemma 4 IT tokenizer or processor and template once. Gemma 4 supports a system turn. Gemma 3 formatting is incompatible. Keep template tokens out of the copied task. Where supported, control thinking via the template's `enable_thinking` option. Within a single turn spanning tool calls preserve required reasoning state between calls. Before the next user turn strip old thoughts and retain visible history. Keep private reasoning out of user text. Verify the runner handles these boundaries.
 

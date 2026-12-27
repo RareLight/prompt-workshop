@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "prompt-workshop",
-  "version": "0.9.2",
+  "version": "1.0.0",
   "description": "Analyze a goal or draft and build a better LLM prompt in one step. Request a standalone review for findings only.",
   "author": {
     "name": "RareLight",

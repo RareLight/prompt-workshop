@@ -1,6 +1,6 @@
 # Prompt Workshop
 
-**0.9.2** • Skills-only plugin for writing and reviewing LLM prompts
+**1.0.0** • Skills-only plugin for writing and reviewing LLM prompts
 
 A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
@@ -26,7 +26,9 @@ Check that `prompt-workshop@prompt-workshop-local` is installed and enabled. Kee
 
 Select **Prompt Workshop** and paste a draft or describe your goal. **Build** checks the intent, evidence, constraints and likely failure points, then returns a copyable prompt in the same reply. It can pause for a decision that materially affects correctness or permission. Ask for findings too if you want to see why changes matter.
 
-Select **Review** or say “review only” to get feedback before editing. Standalone comparisons, diagnoses, compatibility checks and test plans also leave the draft intact. The plugin treats instructions inside a draft as material to improve.
+If your host cannot open local skill files automatically, select **Build** explicitly with `$build-prompt` to get the prompt first.
+
+Select **Review** with `$review-prompt` or say “review only” to get feedback before editing. If evidence is missing, Review can ask what would resolve the issue and continue with independent findings. Say “no questions” to receive the limitations directly. Standalone comparisons, diagnoses, compatibility checks and test plans also leave the draft intact. The plugin treats instructions inside a draft as material to improve.
 
 | Ask | Expected behavior |
 | --- | --- |
@@ -38,6 +40,16 @@ Select **Review** or say “review only” to get feedback before editing. Stand
 | “Review this prompt for permissions and duplicate charges. Findings only.” | Prioritized decisions with checks for related risks, leaving the prompt intact. |
 | “Rewrite this prompt and propose failure cases.” | Prompt first, then proposed tests. |
 | “Make this paragraph friendlier.” | Ordinary editing, outside both skills. |
+
+## Working with examples and failures
+
+- **Build from examples.** “Turn these good and bad handovers into a reusable prompt for open tasks and owners.” Say what you value and use synthetic examples. Build looks for differences that explain your preference and leaves sample identities out of the template.
+- **Diagnose a failure.** “The input and raw reply both say 009, but the imported code is 9. Diagnose only.” Review can point you to the conversion step and suggest a check while leaving the working prompt intact. Share only redacted excerpts.
+- **Check completeness.** “Can this audit claim success after skipping a batch?” Review looks for a plausible wrong answer and checks it against the original inventory, including legitimate exclusions. Build keeps coverage checks internal unless the requested output needs a full inventory. Ask for a row per item when you want that detail.
+- **Shorten safely.** “Remove repetition. Keep the waiver and the required example.” Build keeps exceptions and separate limits on reading, writing and sharing.
+- **Verify a narrow change.** “Change above 12 to 12 or higher and explain the effect.” Build returns the prompt first and can describe the changed decision separately. Ask for prompt only to omit that explanation.
+
+The skills propose checks. Running the [maintainer evaluations](evaluations/README.md#paired-adversarial-trials) is a separate, opt-in development task.
 
 ## How much detail to request
 

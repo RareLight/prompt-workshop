@@ -1,11 +1,13 @@
 ---
 name: review-prompt
-description: Use when the user selects Review explicitly, requests findings only, defers editing, or wants a standalone comparison, failure diagnosis, compatibility check or test plan for LLM prompts or agent setups. General prompt feedback, “review this prompt” and requests including a rewrite belong to build-prompt. Exclude ordinary document or code reviews.
+description: Use when the user selects $review-prompt, asks for findings only or defers editing, or wants a standalone comparison, diagnosis, compatibility check or test plan for LLM prompts or agent instructions.
 ---
 
 # Review a prompt
 
-When the user selects this skill or asks for a standalone assessment or tests, leave the original intact. A general “review my prompt” goes to build-prompt unless the user chose this skill directly.
+“Please review this prompt” is general feedback. Switch to build-prompt and lead with the improved prompt. Leave the draft intact for explicit skill selection, findings only, deferred edits or standalone assessments and tests.
+
+If a missing fact changes the recommendation, ask one direct question for the evidence that would resolve it. If the evidence is irrecoverable, ask whether to defer or omit the blocked work. Preserve settled decisions and continue independent findings. When questions are off limits, give the choice as a finding. For example, “Either supply the missing history or defer the affected check. The other checks can proceed.”
 
 ## Analyze the request
 
@@ -33,7 +35,7 @@ Keep unknown eligibility distinct. For exhaustive work, match each completion ch
 
 Size the prompt and the explanation separately. User limits take priority. Use the token ranges as soft drafting targets. Finish sooner when complete. Keep these targets out of the delivered prompt and omit counts unless requested.
 
-Check an ordinary case and a boundary case against the original, including whether a valid exclusion could look incomplete. Preserve requested depth, exact values and formats, required examples and consequential distinctions even if longer.
+Check an ordinary case and a boundary against the original. For consequential work, find a plausible answer that follows the words yet misses the goal. Close the gap in Build. In Review, show why it matters and what still passes, including any legitimate exclusion or empty result. Preserve requested depth, exact values and formats, required examples and consequential distinctions even if longer.
 
 ## Choose the primary workflow
 
@@ -47,10 +49,10 @@ Combine relevant guidance for overlapping requests. For configuration alone, ide
 
 ## Findings
 
-Aim for **150–350 tokens for an ordinary review**, even when the embedded task is extensive. Open with the decision most likely to change the outcome. Explain what remains possible and ask about missing evidence or a consequential choice.
+Aim for **150–350 tokens for an ordinary review**, even when the embedded task is extensive. Open with the decision most likely to change the outcome. Explain what remains possible.
 
-Group related issues under one decision. Connect each material omission to its consequence and smallest remedy. Give one revealing check across related findings. Quote only safe fragments. Separate observed failures from hypotheses and label proposed tests.
+Group related issues under one decision. Connect each material omission to its consequence and smallest remedy. Unless limited to findings, give one revealing check across related findings. Quote only safe fragments. Separate observed failures from hypotheses and label proposed tests.
 
 Stop when the user can decide what to change. Skip generic praise, proposed outlines, exhaustive rubrics and closing recaps. For an explicitly detailed review, cover every requested dimension, tradeoff and check. If nothing needs changing, say so and give the most useful remaining check.
 
-**Example** • A draft says “cite a line for each answer” and “return true or false only”. A strict parser will reject a citation. Decide whether evidence belongs in a separate field or stays internal. Check a known true example against the actual parser. Leave the draft unchanged.
+**Example** • A draft says “cite a line for each answer” and “return true or false only”. A strict parser will reject a citation. Ask “Should the evidence stay internal, or can the parser accept a separate field?” Check a known true example against the actual parser. Leave the draft unchanged.

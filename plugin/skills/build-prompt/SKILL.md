@@ -1,11 +1,13 @@
 ---
 name: build-prompt
-description: Use when writing, improving, shortening or adapting LLM prompts, agent instructions or AI templates. Default for Prompt Workshop with a goal or pasted draft, “review my prompt” or “what do you think of this prompt?”. Analyze and build in one reply, including rewrites with findings or tests. Exclude explicit Review selection, findings-only requests, standalone comparisons, diagnoses or test plans and ordinary tasks.
+description: Use when creating or improving LLM prompts, agent instructions or AI templates. General feedback, including “please review this prompt” and “what do you think of this prompt?”, means return the improved prompt first. Exclude ordinary editing.
 ---
 
 # Build a prompt
 
-Analyze the input and deliver one self-contained prompt in the same reply. A general request for a prompt review includes improving it. Respect explicit requests for findings only or deferred editing.
+Lead with the copyable prompt, including for general feedback. Analyze silently before writing it. Put explanations after it. Respect explicit requests for findings only or deferred editing.
+
+If two binding requirements disagree, ask one question before drafting. Give the disputed input and ask which result is correct, one choice per distinct outcome. For example, “At the cutoff, should the request be accepted or rejected?” Wait for that answer before suggesting edits.
 
 ## Analyze the request
 
@@ -33,19 +35,21 @@ Keep unknown eligibility distinct. For exhaustive work, match each completion ch
 
 Size the prompt and the explanation separately. User limits take priority. Use the token ranges as soft drafting targets. Finish sooner when complete. Keep these targets out of the delivered prompt and omit counts unless requested.
 
-Check an ordinary case and a boundary case against the original, including whether a valid exclusion could look incomplete. Preserve requested depth, exact values and formats, required examples and consequential distinctions even if longer.
+Check an ordinary case and a boundary against the original. For consequential work, find a plausible answer that follows the words yet misses the goal. Close the gap in Build. In Review, show why it matters and what still passes, including any legitimate exclusion or empty result. Preserve requested depth, exact values and formats, required examples and consequential distinctions even if longer.
 
 ## Choose the primary workflow
 
 | Request | Read for substantive work |
 | --- | --- |
-| Goal or notes into instructions | [Draft](references/workflows/draft.md) |
+| Goal, notes or examples into instructions | [Draft](references/workflows/draft.md) |
 | Edit an existing instruction | [Refine](references/workflows/refine.md) |
 | Change model, host or form | [Adapt](references/workflows/adapt.md) |
 
 Combine relevant guidance when tasks overlap. Apply the analysis directly to the draft. Keep it internal unless findings are requested or a consequential choice needs explaining.
 
-Write direct instructions with real inputs or clear slots. When the original is missing, offer a starting point without claiming fidelity to unseen rules. When no edit helps, reproduce only the requested safe text verbatim.
+For new prompts, write direct instructions with real inputs or clear slots. When the original is missing, offer a starting point without claiming fidelity to unseen rules. For a conditional edit, remove private material first. If the safe draft already works, return it verbatim without adding slots or unsolicited commentary.
+
+When building from examples, include only what the user requests or the contrast demonstrates. Drop incidental details entirely, even as optional instructions or illustrations. A location in every good and bad example gives no reason to include locations.
 
 ## Size the prompt before drafting
 
@@ -53,13 +57,15 @@ Write direct instructions with real inputs or clear slots. When the original is 
 - **Complex task** • Aim for 400–900 tokens, even for a comprehensive audit. Organize around the objective, binding rules and required results.
 - **Detailed specification** • Use as much space as needed when the user explicitly requests this depth. Preserve required examples and procedures.
 
-After a review, carry forward the original requirements and agreed decisions. Leave genuinely unanswered choices open. General agreement alone does not request a detailed specification. Keep optional ideas optional.
+After review, carry forward the original requirements and agreed decisions. Leave unresolved choices open. General assent requests neither a detailed specification nor extra deliverables.
 
-Before sending, read the copyable prompt alone. Fold each reporting requirement into the task that produces it and delete the recap. Condense illustrative lists to the principle they demonstrate unless the examples are required or change a decision. Recheck execution, disclosure and write limits.
+Separate internal checks from deliverables. Reconcile all IDs privately. Report only the requested results, coverage gaps and material uncertainty. Include a full inventory or per-item evidence only when required.
+
+Use one structure for the work and its output. State each finding or decision where it is produced. Omit separate report outlines and executive summaries unless requested. Read the copyable prompt alone. Condense illustrative lists to the principle they demonstrate unless the examples are required or change a decision. Recheck execution, disclosure and write limits.
 
 ## Delivery
 
-Put the copyable prompt first. A simple edit usually stands alone. For prompt-only or span-only requests, give raw text without a heading, fence or note. Ask before supplying text that depends on a missing decision. Keep configuration separate.
+A simple edit usually stands alone. For prompt-only or span-only requests, give raw text without a heading, fence or note. Keep configuration separate.
 
 After the prompt, include only essential setup, consequential assumptions or changes, and requested commentary. Skip recapping the review. Include requested findings with consequences and any requested **proposed** tests with inputs, expected outcomes and failure conditions.
 
