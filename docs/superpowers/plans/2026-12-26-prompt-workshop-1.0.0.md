@@ -1,6 +1,6 @@
 # Prompt Workshop 1.0.0 Implementation Plan
 
-**Status** — Approved for release as Prompt Workshop 1.0.0. The final build passed the six clarification controls, five T01 reviews, the follow-up and five repeated reserved comparisons. Restricted hosts may require explicit Build selection. [Release decision and evidence](../../../evaluations/reports/v1.0.0.md).
+**Status** — Released as [Prompt Workshop 1.0.0](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.0). The final build passed the six clarification controls, five T01 reviews, the follow-up and five repeated reserved comparisons. Restricted hosts may require explicit Build selection. [Release decision and evidence](../../../evaluations/reports/v1.0.0.md).
 
 **Goal** — Improve the reliability of prompts produced by Build and the usefulness of findings from Review. Keep simple requests short and preserve working prompts.
 
@@ -165,6 +165,6 @@
 - [x] In an isolated Codex profile, register the checkout with `codex plugin marketplace add "$PWD"`, install `prompt-workshop@prompt-workshop-local` and check the enabled version and installed files against `plugin/`. Smoke-test Build, Review and ordinary editing in fresh sessions.
 - [x] Review the complete diff against the baseline. Check package scope, duplicated guidance, privacy, public-safe commit metadata and release evidence. Keep the version bump off `main` until publication is authorized.
 - [x] Obtain approval to commit, push and publish Prompt Workshop 1.0.0.
-- [ ] Verify the [package workflow](../../../.github/workflows/package.yml), automatic marketplace update, pinned source commit and downloadable ZIP contents. Record any unverified client or installation separately.
+- [x] Verify publication. The [package workflow](../../../.github/workflows/package.yml) and marketplace release workflow passed. The [marketplace update](https://github.com/RareLight/plugin-marketplace/commit/494e606fbfc2dce052482f054c403c929f19041a) pinned [source commit e9f2d46](https://github.com/RareLight/prompt-workshop/tree/e9f2d4632a824cc22b72b17a7e2e8d8e222e2d85/plugin). All 44 files in the published ZIP matched that source byte for byte.
 
-**Done** — Both skills retain their existing contracts, the final design has survived independent tests, and the released package matches the reviewed source. Open checkboxes identify pending verification and publication.
+**Remaining check** — Automatic selection through the desktop marketplace entry still needs verification in a fresh conversation. The installation and CLI checks did not exercise the desktop interface.

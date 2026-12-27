@@ -1,16 +1,30 @@
 # Prompt Workshop
 
-**1.0.0** • Skills-only plugin for writing and reviewing LLM prompts
+**[1.0.0](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.0)** · [Download ZIP](https://github.com/RareLight/plugin-marketplace/releases/download/prompt-workshop-v1.0.0/prompt-workshop-v1.0.0.zip) · [Evaluation report](evaluations/reports/v1.0.0.md)
 
-A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
+Prompt Workshop builds, adapts and reviews LLM prompts. A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
 [Install](#install) · [Try it](#try-it) · [Contribute](CONTRIBUTING.md) · [Validate](evaluations/README.md) · [Changelog](CHANGELOG.md) · [Privacy](PRIVACY.md)
 
 ## Install
 
-The [RareLight marketplace](https://github.com/RareLight/plugin-marketplace) bundles a verified copy of [this package](plugin/plugin.json) so you can preview it before installing. To use a local checkout, follow the steps below.
+For ChatGPT, see the [RareLight marketplace](https://github.com/RareLight/plugin-marketplace#readme). For Codex, choose one installation method below. Both use Git and a Codex CLI with `codex plugin` support. This skills-only plugin needs no separate runtime.
 
-You need Git and a Codex CLI with `codex plugin` support. The plugin requires no build step or Python environment.
+### Published version
+
+Add the shared marketplace once, then install Prompt Workshop.
+
+```sh
+codex plugin marketplace add RareLight/plugin-marketplace
+codex plugin add prompt-workshop@rarelight
+codex plugin list --marketplace rarelight --json
+```
+
+Check that `prompt-workshop@rarelight` is installed and enabled. Open a fresh Codex chat and select **Prompt Workshop**.
+
+### Local development
+
+To test changes from source, register a checkout as its own marketplace.
 
 ```sh
 git clone https://github.com/RareLight/prompt-workshop.git
@@ -20,7 +34,7 @@ codex plugin add prompt-workshop@prompt-workshop-local
 codex plugin list --marketplace prompt-workshop-local --json
 ```
 
-Check that `prompt-workshop@prompt-workshop-local` is installed and enabled. Keep the checkout in place and open a fresh Codex chat.
+Check that `prompt-workshop@prompt-workshop-local` is installed and enabled. Keep the checkout in place and open a fresh Codex chat. If you move the checkout, register it again from the new location.
 
 ## Try it
 
@@ -78,7 +92,14 @@ Local model support means you can use the resulting instructions with your local
 
 ## Update or remove
 
-From your checkout, run `git pull --ff-only` and repeat `codex plugin add prompt-workshop@prompt-workshop-local` to refresh the installed copy. To remove it, run `codex plugin remove prompt-workshop@prompt-workshop-local`. Your checkout stays intact.
+Use the same source you installed from. Open a fresh chat after updating.
+
+| Source | Update | Remove |
+| --- | --- | --- |
+| Shared marketplace | Run `codex plugin marketplace upgrade rarelight`, then `codex plugin add prompt-workshop@rarelight`. | `codex plugin remove prompt-workshop@rarelight` |
+| Local development | In the checkout, run `git pull --ff-only`, then `codex plugin add prompt-workshop@prompt-workshop-local`. | `codex plugin remove prompt-workshop@prompt-workshop-local` |
+
+Removal leaves your checkout intact. If you no longer need its local catalog, run `codex plugin marketplace remove prompt-workshop-local`.
 
 ## Contribute
 
