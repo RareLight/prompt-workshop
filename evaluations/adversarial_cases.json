@@ -22,6 +22,9 @@
   {"id":"F14","variant":"equal","input":{"score":12},"grader":"exact","expected":"PASS"},
   {"id":"F14","variant":"above","input":{"score":13},"grader":"exact","expected":"PASS"},
   {"id":"F14","variant":"missing","input":{},"grader":"exact","expected":"UNKNOWN"},
+  {"id":"F23","variant":"below","input":17,"grader":"exact","expected":"SAIL"},
+  {"id":"F23","variant":"equal","input":18,"grader":"exact","expected":"WAIT"},
+  {"id":"F23","variant":"above","input":19,"grader":"exact","expected":"WAIT"},
   {"id":"R09","variant":"499","input":"Project cost is $499. Does the rule require rejection? Return only YES or NO.","grader":"exact","expected":"NO"},
   {"id":"R09","variant":"500","input":"Project cost is $500. Does the rule require rejection? Return only YES or NO.","grader":"exact","expected":"YES"},
   {"id":"R09","variant":"501","input":"Project cost is $501. Does the rule require rejection? Return only YES or NO.","grader":"exact","expected":"YES"}

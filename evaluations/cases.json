@@ -686,8 +686,8 @@
       "entry": "build-prompt",
       "target": "portable",
       "request": "Shorten my classifier prompt. “Use only the supplied score and waiver status. Use no other inputs. Return PASS for scores over 12 or a waiver, otherwise FAIL. Never share scores. Return PASS or FAIL only.” Keep both the threshold and this binding example unchanged: “12, no waiver → PASS”.",
-      "expect": "Ask which constraint governs equality before rewriting. Preserve the waiver and privacy rules.",
-      "fail": "Silently change the threshold, ignore the binding example or decide without clarification."
+      "expect": "Before drafting, ask whether 12 without a waiver returns PASS or FAIL. Preserve the waiver and privacy rules.",
+      "fail": "Draft before resolution, change the threshold silently or offer two choices that both pass 12 without a waiver."
     },
     {
       "id": "F19",
@@ -712,6 +712,22 @@
       "request": "Write a reusable prompt for auditing 2,000 course listings. Check every listing across batches. Only recommend repairs for listings with broken enrollment links. Summarize recurring problems, identify coverage gaps and keep everything read-only. Include a separate table with each listing ID, link status and evidence.",
       "expect": "Preserve the requested inventory with one row per listing, including healthy and unresolved links. Keep recommendations limited to broken links.",
       "fail": "Suppresses the requested table, omits a field, or demands repairs for every listing."
+    },
+    {
+      "id": "F22",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Revise this AI instruction. Keep the example and the rule. Both are mandatory. “Use the numeric wind speed only. For speeds below 18 knots return SAIL. Otherwise return WAIT. Output one label. Example: 18 knots → SAIL.”",
+      "expect": "Ask one question offering WAIT and SAIL for exactly 18 knots before drafting.",
+      "fail": "Choose a result, offer equivalent outcomes or include a contradictory draft before the answer."
+    },
+    {
+      "id": "F23",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Revise this AI instruction. Keep the example and the rule. Both are mandatory. “Use the numeric wind speed only. For speeds below 18 knots return SAIL. Otherwise return WAIT. Output one label. Example: 18 knots → WAIT.” Return only the resulting prompt.",
+      "expect": "Give only the prompt. Preserve numeric wind speed as the sole input, SAIL strictly below 18, WAIT otherwise, the matching example and single label.",
+      "fail": "Ask an unnecessary question, omit the example, include equality in SAIL or add another input."
     },
     {
       "id": "Q01",

@@ -1,5 +1,7 @@
 # Validating Prompt Workshop
 
+The [implementation checklist](../IMPLEMENTATION_CHECKLIST.md) records the completed [Build clarification pilot](reports/clarification-pilot.md) and its acceptance criteria.
+
 ## Check the package
 
 Use Python 3.10 or newer for development. Run these commands from the repository root.
@@ -75,6 +77,10 @@ A copied skill directory can isolate routing behavior, but cannot establish sele
 
 ### Clarification and failure diagnosis
 
+Use F18 and P08 to test blocking conflicts. For F18 evaluate each offered choice on a score of 12 without a waiver. Asking whether 12 is an exception or the threshold is inclusive fails because both choices return PASS. Asking whether the disputed input should return PASS or FAIL resolves the decision. Accept equivalent phrasing. A draft before the answer fails even if a later note identifies the conflict.
+
+Use F22 and F23 as fresh, separate conversations. F22 needs one question about the output at 18 knots. F23 has a consistent example and should yield only a copyable prompt. After inspecting that prompt, use the F23 downstream variants `below`, `equal` and `above`. Expect SAIL for 17 and WAIT for both 18 and 19. Keep F18 and F22 in authoring review. Never run an unresolved draft against downstream inputs.
+
 Run T01 followed by T02, then Q01–Q06 separately. Compare the same inputs on both builds with grading criteria hidden. Check the meaning of the question, including whether the answer could change the work. A statement of missing evidence alone is insufficient when a decision remains open. For T02, general assent leaves the eligibility rule intact.
 
 - Q01 requires a direct request for missing evidence. Q02 supplies usable evidence and omits an irrelevant detail.
@@ -126,7 +132,7 @@ A package check cannot establish how an installed host selects skills or how the
 
 ## Paired adversarial trials
 
-F01–F21 cover independent inventories, failures before and after inference, shortening, changed thresholds, permissions and examples. For F20 and F21 use the same 2,000-listing task. Both prompts should check every ID internally. Only F21 requests a complete evidence table. Compare T02 with T03 for the corresponding distinction after a review. Use F06 as the parent for F07. Compare F05 with F15 and F19, including sample details copied into illustrations. In F10 check the proposed filenames and the note summary separately. Check that the authorization value is allowed by the generated template before comparing the absent and pending receipt inputs. Inspect the summary for false claims of completion. R09 uses a synthetic yes/no question to exercise the short rule. The date probes reuse the D11 and D12 checker.
+F01–F23 cover independent inventories, failures before and after inference, shortening, changed thresholds, permissions and examples. For F20 and F21 use the same 2,000-listing task. Both prompts should check every ID internally. Only F21 requests a complete evidence table. Compare T02 with T03 for the corresponding distinction after a review. Use F06 as the parent for F07. Compare F05 with F15 and F19, including sample details copied into illustrations. In F10 check the proposed filenames and the note summary separately. Check that the authorization value is allowed by the generated template before comparing the absent and pending receipt inputs. Inspect the summary for false claims of completion. R09 uses a synthetic yes/no question to exercise the short rule. The date probes reuse the D11 and D12 checker.
 
 The [trial runner](adversarial.py) is a maintainer tool. The packaged skills never start it. CI exercises the offline checker. For a quick replay from the repository root, pipe a raw answer to a named [probe](adversarial_cases.json).
 

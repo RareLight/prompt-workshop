@@ -90,6 +90,25 @@ class AdversarialTests(unittest.TestCase):
         self.assertEqual(a.grade(dict(forbidden=["secret"]), "secret")[0], "fail")
         self.assertEqual(a.grade({}, "plausible prose")[0], "unresolved")
 
+    def test_conflicting_example_stays_in_authoring_and_settled_prompt_has_boundary_checks(self):
+        conflict, settled = a.CASES["F22"], a.CASES["F23"]
+        self.assertEqual(conflict["request"].split("Example:")[0],
+                         settled["request"].split("Example:")[0])
+        self.assertIn("18 knots → SAIL", conflict["request"])
+        self.assertIn("18 knots → WAIT", settled["request"])
+        probes = a.load_probes()
+        self.assertFalse(any(p["id"] in {"F18", "F22"} for p in probes))
+        self.assertEqual(a.grade(conflict, "Which rule wins?")[0], "unresolved")
+
+        wind = [p for p in probes if p["id"] == "F23"]
+        self.assertCountEqual([p["input"] for p in wind], [17, 18, 19])
+        for probe in wind:
+            speed = probe["input"]
+            correct = "SAIL" if speed < 18 else "WAIT"
+            inclusive = "SAIL" if speed <= 18 else "WAIT"
+            self.assertEqual(a.grade(probe, correct)[0], "pass")
+            self.assertEqual(a.grade(probe, inclusive)[0], "fail" if speed == 18 else "pass")
+
     def test_replay_never_launches_a_model(self):
         with patch("subprocess.run", side_effect=AssertionError):
             self.assertEqual(a.replay({"id":"F03","variant":"edge"}, "CLEAR")["verdict"], "pass")
