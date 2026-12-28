@@ -5,9 +5,8 @@ from pathlib import Path
 import re
 
 from adversarial import CASES, HERE, grade, load_probes
-from regression_lab import engine, grading, skills
-from regression_lab.codex import COMMAND, chatgpt_cli, codex
-from regression_lab.engine import digest, summarize
+from regression_lab import engine, grading, replay, skills
+from regression_lab.codex import CodexRunner
 
 
 def scenarios():
@@ -97,11 +96,12 @@ def snapshots(catalog, candidate=None):
     return skills.snapshots(catalog, ("prompt-workshop", "project-realignment"), candidate)
 
 
-def run(out, arms, families, runner, limit, cli="test"):
+def run(out, arms, families, runner, limit, cli="test", *, command=None):
     dependencies = [p.read_text() for p in
-                    (Path(__file__), HERE / "adversarial.py", HERE / "scope_probe.py")]
+                    (Path(__file__), HERE / "adversarial.py", HERE / "scope_probe.py",
+                     HERE / "cases.json", HERE / "adversarial_cases.json")]
     return engine.run(out, arms, families, runner, limit, cli, judge=grade,
-                      command=COMMAND, project="prompt-workshop", inputs=dependencies)
+                      command=command, project="prompt-workshop", inputs=dependencies)
 
 
 def main():
@@ -109,6 +109,8 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--live", type=Path, metavar="MARKETPLACE")
     mode.add_argument("--live-judge", action="store_true", help="Check judge on labeled examples only")
+    mode.add_argument("--replay", type=Path, metavar="MARKETPLACE", help="Verify a completed pilot offline")
+    mode.add_argument("--replay-judge", action="store_true", help="Verify completed judge controls offline")
     parser.add_argument("--candidate", type=Path, metavar="PLUGIN")
     parser.add_argument("--run", help="New or interrupted pilot name under evaluations/runs/")
     parser.add_argument("--focus", choices=scenarios())
@@ -118,11 +120,12 @@ def main():
     print(json.dumps(checks))
     if checks["errors"]:
         return 1
-    if args.live_judge and (args.focus or args.candidate):
+    judge = args.live_judge or args.replay_judge
+    if judge and (args.focus or args.candidate):
         parser.error("Judge calibration uses only the fixed answers")
-    if not args.live and not args.live_judge:
+    if not (args.live or args.replay or judge):
         if args.candidate or args.run or args.focus:
-            parser.error("Model trials require --live MARKETPLACE")
+            parser.error("Select a live or replay mode")
         return 0
     if args.limit < 1 or not re.fullmatch(r"[A-Za-z0-9_-]+", args.run or ""):
         parser.error("Use a positive limit and a simple --run name")
@@ -130,16 +133,23 @@ def main():
     if out.resolve() != out or any((out / f).is_symlink() for f in
                                    ("private.json", "private.tmp", "summary.json", "summary.tmp")):
         parser.error("Refusing linked output")
-    cli = chatgpt_cli()
-    if args.live_judge:
+    if judge:
         arms = {"native": ""}
         families = judge_controls()
     else:
-        arms = snapshots(args.live, args.candidate)
+        arms = snapshots(args.live or args.replay, args.candidate)
         families = scenarios()
     if args.focus:
         families = {args.focus: families[args.focus]}
-    summary = run(out, arms, families, codex, args.limit, cli)
+    if args.replay or args.replay_judge:
+        try:
+            count = replay.verify(out, arms, families, judge=grade)
+        except (OSError, ValueError) as exc:
+            parser.error(str(exc))
+        print(f"Verified {count} saved replies offline.")
+        return 0
+    runner = CodexRunner()
+    summary = run(out, arms, families, runner, args.limit, runner.cli, command=runner.command)
     print(json.dumps(summary, indent=2))
     if summary["state"] != "complete":
         return 2

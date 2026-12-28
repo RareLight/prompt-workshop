@@ -1,6 +1,5 @@
 """The pilot must work offline, including its interruption and comparison logic."""
 import json
-import os
 import subprocess
 import tempfile
 import unittest
@@ -14,7 +13,7 @@ class PilotTests(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
-        self.out = Path(folder.name)
+        self.out = Path(folder.name).resolve()
         self.arms = {"native": "", "released": "rules"}
         self.single = {"edit": [[dict(request="task", exact_answer="ok")]]}
 
@@ -114,20 +113,28 @@ class PilotTests(unittest.TestCase):
         self.assertEqual((result["state"], result["calls"]), ("interrupted", 0))
         p.run(self.out, self.arms, self.single, runner, 1)
         path = self.out / "private.json"
-        data = json.loads(path.read_text())
-        next(iter(data["answers"].values()))["response"] = "wrong"
-        path.write_text(json.dumps(data))
+        path.write_bytes(path.read_bytes()[:10])
         with self.assertRaises(ValueError):
             p.run(self.out, self.arms, self.single, self.fail, 5)
 
-    def test_requires_chatgpt_login_and_removes_api_environment(self):
-        keys = ("OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN")
-        with patch.dict(os.environ, dict.fromkeys(keys, "fake")), patch(
-                "subprocess.check_output", return_value="Logged in using an API key") as status:
-            with self.assertRaises(SystemExit):
-                p.chatgpt_cli()
-            self.assertFalse(set(keys).intersection(os.environ))
-            status.assert_called_once()
+    def test_judge_replay_is_offline_even_after_a_pause(self):
+        answers = [{"response": json.dumps(turn["expected"])}
+                   for (turn,) in p.judge_controls()["judge"]]
+        run = self.out / "runs" / "pilot-check"
+        runner = Mock(side_effect=answers, cli="v1", command=("codex", "exec"))
+        with patch("pilot.HERE", self.out), patch("pilot.CodexRunner", return_value=runner), patch(
+                "builtins.print"), patch("sys.argv", ["pilot.py", "--live-judge", "--run", "check",
+                                                     "--limit", "1"]):
+            for name in ("adversarial.py", "scope_probe.py", "adversarial_cases.json", "cases.json"):
+                (self.out / name).write_text((Path(__file__).parent / name).read_text())
+            self.assertEqual(p.main(), 2)
+            self.assertEqual(p.main(), 0)
+            self.assertEqual(runner.call_count, 2)
+        with patch("pilot.HERE", self.out), patch("pilot.CodexRunner", side_effect=AssertionError), patch(
+                "builtins.print"), patch("sys.argv", ["pilot.py", "--replay-judge", "--run", "check"]):
+            before = (run / "summary.json").read_bytes()
+            self.assertEqual(p.main(), 0)
+            self.assertEqual((run / "summary.json").read_bytes(), before)
 
     def test_judge_controls_detect_order_bias_and_omissions(self):
         (a,), (b,) = p.judge_controls()["judge"]
@@ -149,7 +156,7 @@ class PilotTests(unittest.TestCase):
 
     def test_model_calls_require_explicit_mode(self):
         with patch("sys.argv", ["pilot.py"]), patch("builtins.print"), patch(
-                "pilot.chatgpt_cli", side_effect=AssertionError), patch("pilot.codex", side_effect=AssertionError):
+                "pilot.CodexRunner", side_effect=AssertionError):
             self.assertEqual(p.main(), 0)
 
     def test_candidate_comparison_counts_only_matched_first_attempts(self):

@@ -10,7 +10,7 @@ import time
 
 import scope_probe
 from regression_lab import grading
-from regression_lab.codex import COMMAND, codex
+from regression_lab.codex import CodexRunner
 from regression_lab.skills import source
 
 HERE = Path(__file__).resolve().parent
@@ -150,16 +150,18 @@ def main():
         return int(result["verdict"] != "pass")
     if not args.out or not args.out.resolve().is_relative_to(HERE / "runs"):
         parser.error("Choose an unused --out under evaluations/runs/")
+    runner = CodexRunner()
     args.out.mkdir(parents=True, exist_ok=False)
     arms = [(f.read_text() if args.variant else source(f), {}) for f in args.live]
     if "after" in case:
         parent = CASES[case["after"]]
-        prior = run_pair(parent, *arms, codex, args.seed)
+        prior = run_pair(parent, *arms, runner, args.seed)
         (args.out / "parent.json").write_text(json.dumps(prior))
         for r in prior:
             arms[int(r["arm"] == "candidate")][1][parent["id"]] = (parent["request"], r["response"])
-    records = run_pair(case, *arms, codex, args.seed)
-    (args.out / "private.json").write_text(json.dumps(dict(command=COMMAND, records=records)))
+    records = run_pair(case, *arms, runner, args.seed)
+    (args.out / "private.json").write_text(json.dumps(dict(command=runner.command, cli=runner.cli,
+                                                         records=records)))
     for label, record in zip("AB", records):
         (args.out / f"{label}.txt").write_text(record["response"])
     print(args.out)

@@ -1,19 +1,33 @@
 """Offline checks for the maintainer's paired trials."""
 import json
+from pathlib import Path
 import subprocess
+from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import adversarial as a
 
 
 class AdversarialTests(unittest.TestCase):
-    def test_model_trials_disable_external_tools(self):
-        disabled = {value for flag, value in zip(a.COMMAND, a.COMMAND[1:]) if flag == "--disable"}
-        self.assertTrue({"plugins", "shell_tool", "apps", "hooks"} <= disabled)
-        self.assertIn("--ignore-user-config", a.COMMAND)
-        self.assertIn("--no-read-memories", a.COMMAND)
-        self.assertIn("--no-subagents", a.COMMAND)
+    def test_live_pair_uses_one_runner_and_records_execution_identity(self):
+        runner = Mock(cli="codex 1", command=("codex", "exec"),
+                      return_value={"response": "CLEAR"})
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            (root / "adversarial_cases.json").write_bytes((a.HERE / "adversarial_cases.json").read_bytes())
+            prompt = root / "prompt"
+            prompt.write_text("Decide")
+            out = root / "runs" / "pair"
+            argv = ["adversarial.py", "F03", "--variant", "edge", "--live", str(prompt),
+                    str(prompt), "--out", str(out)]
+            with patch("sys.argv", argv), patch("adversarial.HERE", root), patch("builtins.print"), patch(
+                    "adversarial.CodexRunner", return_value=runner) as create:
+                self.assertEqual(a.main(), 0)
+            create.assert_called_once_with()
+            self.assertEqual(runner.call_count, 2)
+            record = json.loads((out / "private.json").read_text())
+            self.assertEqual((record["cli"], record["command"]), (runner.cli, list(runner.command)))
 
     def test_inventory_and_invalid_variants(self):
         probes = a.load_probes()
@@ -98,17 +112,11 @@ class AdversarialTests(unittest.TestCase):
                 self.assertEqual(a.grade(probes[key], correct)[0], "pass")
                 self.assertEqual(a.grade(probes[key], broken)[0], "fail")
 
-    def test_reject_tool_calls_and_incomplete_turns(self):
-        for kind, final in [("command_execution", "turn.completed"),
-                            ("agent_message", "turn.failed")]:
-            events = [{"type": "item.completed", "item": {"type": kind, "text": "x"}},
-                      {"type": final}]
-            with patch("regression_lab.codex.chatgpt_cli"), patch("subprocess.run") as run:
-                run.return_value.stdout = "\n".join(map(json.dumps, events))
-                with self.assertRaises(ValueError):
-                    a.codex("test")
-                self.assertEqual(run.call_args.kwargs["input"], "test")
-                self.assertFalse(run.call_args.kwargs.get("shell"))
+    def test_downstream_replay_never_constructs_live_runner(self):
+        with patch("sys.argv", ["adversarial.py", "F03", "--variant", "edge"]), patch(
+                "sys.stdin.read", return_value="CLEAR"), patch("builtins.print"), patch(
+                "adversarial.CodexRunner", side_effect=AssertionError):
+            self.assertEqual(a.main(), 0)
 
     def test_missing_runner_answer(self):
         case = dict(id="x", request="work")

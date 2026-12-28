@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "framework": "0.2.0",
+  "framework": "0.3.0",
   "project": "prompt-workshop",
   "adapter": "lab.py",
   "inputs": ["evaluations/pilot.py", "evaluations/adversarial.py", "evaluations/adversarial_cases.json", "evaluations/cases.json", "evaluations/scope_probe.py"],

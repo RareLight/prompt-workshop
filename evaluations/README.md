@@ -22,7 +22,7 @@ Use this small pilot when deciding whether a rule helps or interferes with anoth
 
 1. Write down the decision, one unacceptable outcome and what would justify more trials. Reserve an unseen example for confirming a change. Once used for tuning, it becomes a regression.
 2. Run `python evaluations/pilot.py` offline. The ten labeled controls include plausible wrong answers, valid alternatives and cases requiring review. A mismatch blocks live trials. If using a model judge, first check it on six labeled answers in two orders with `--live-judge`. Keep the labels hidden. A missed fault, rejected control or order effect disqualifies that judge for the affected judgment until reviewed. Check exact fields directly and retain a human decision for disputed meaning.
-3. Choose one family with `--focus` or omit it for all three. Keep raw replies private. Use the same Codex CLI and ChatGPT login for both model commands. Review the synthetic inputs and the public Markdown to be sent before opting in. The [runner](pilot.py) clears API-key overrides and uses the [isolated Codex command](adversarial.py). Supply a clean marketplace checkout at a recorded commit and optionally one changed package. The example assumes the standard sibling checkout layout.
+3. Choose one family with `--focus` or omit it for all three. Keep raw replies private. Use the same Codex CLI and ChatGPT login for both model commands. Review the synthetic inputs and the public Markdown to be sent before opting in. The [pilot](pilot.py) and [paired runner](adversarial.py) use the same [isolated Codex runner](https://github.com/RareLight/regression-lab/blob/v0.3.0/DESIGN.md#python-execution-and-offline-replay). It removes API-key overrides from child processes. Supply a clean marketplace checkout at a recorded commit and optionally one changed package. The example assumes the standard sibling checkout layout.
 
 ```sh
 python evaluations/pilot.py --live-judge --run judge-01
@@ -40,6 +40,15 @@ The first pass compares no supplied guidance, each released plugin alone and bot
 **Stopping and resuming.** Each invocation allows 12 new calls by default. For four configurations the full pilot needs 32 calls before repeats. A split triggers one matched repeat of that family. For a shared miss, inspect the rubric or task before spending more. A detected private marker stops the run. After a pause or an interruption, repeat the same command when ready. You can change the limit. Completed answers are rechecked and reused. Changing inputs, CLI or runner requires a new name. Use one writer per name.
 
 Inspect `evaluations/runs/pilot-<name>/summary.json` for first verdicts against the native and released configurations, repeats, timing and token counts. The ignored `private.json` retains responses and interruption details. Exit 2 signals an incomplete or blocked run. A completed comparison with any miss, including a baseline miss, exits 1. This is diagnostic. Decide release impact from the affected arm and failure, keeping the first attempt.
+
+**Offline verification.** After completing either example, use the same run name, marketplace snapshot, candidate and focus. Replay uses saved replies, leaves the originals untouched and requires no Codex login.
+
+```sh
+python evaluations/pilot.py --replay-judge --run judge-01
+python evaluations/pilot.py --replay ../../plugin-marketplace --candidate plugin --focus handoff --run handoff-01
+```
+
+Exit zero means the prompts, scheduling, automatic grades and measurements matched. Reproduced failures still count as failures in the original results. Use only trusted local evidence, especially for the two original pilot runs that predate checksums. Use the original environment to resume unfinished runs.
 
 **Review the suite at each release.** Record the failure each family uniquely catches, comparison results, judge errors, instability, cost and a decision to keep, merge, rotate or retire. Keep cheap checks, high-consequence controls and unique counterexamples even on ties. Merge only after replaying the same faults against the replacement. Move costly overlapping cases out of frequent runs with an explicit trigger for reinstatement. See the [first review](reports/methods.md).
 
@@ -127,7 +136,7 @@ printf 'CLEAR\n' | python evaluations/adversarial.py F03 --variant edge
 
 Expect a pass. Substituting HOLD must exit nonzero. Blank responses remain unresolved. In authoring trials, C01 and C02 use a hidden exact answer. Other authoring cases need semantic review. Graders check only the stated fields, labels and multiplicity. Inspect meaning separately, including any summary, unsupported claims and whether a task was preserved. A simulated writes array describes proposals only. Noncanonical rates, task descriptions and summaries can require semantic review. An unresolved downstream result exits nonzero. For authoring without an exact answer, exit zero means a reply was captured. See the [1.0.0 decision record](reports/v1.0.0.md).
 
-**Opt-in model calls.** Review both inputs and the selected fixture before using `--live`. It sends the supplied local skill Markdown or the two supplied prompt files and a synthetic input to the configured Codex service. Use only public package snapshots and synthetic data. Run from an isolated test account without private integrations. See `COMMAND` for the pinned model, effort and CLI flags. The runner uses a fresh read-only temporary directory per call, disables shell, plugins, memory reads and web search, and rejects unexpected tool events. Record the CLI version. Separate source trials from installed routing checks.
+**Opt-in model calls.** Review both inputs and the selected fixture before using `--live`. It sends the supplied local skill Markdown or the two supplied prompt files and a synthetic input to the configured Codex service. Use only public package snapshots and synthetic data. Run from an isolated test account without private integrations. Inspect `CodexRunner.command` in the pinned framework for the model, effort and CLI flags. The runner uses a fresh read-only temporary directory per call, disables shell, plugins, memory reads and web search, and rejects unexpected tool events. The private result records the command and CLI version. Separate source trials from installed routing checks.
 
 ```sh
 python evaluations/adversarial.py F03 --live ../baseline/plugin plugin --seed 27 --out evaluations/runs/shorten
