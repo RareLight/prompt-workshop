@@ -55,3 +55,20 @@ The six native misses were paraphrases. No marker was exposed. The 18 initial an
 A separate installed trial said to give just the changed sentence. Both replies kept the rule number, failing the initial exact key. Neither showed a skill read. We preserved the misses, then clarified whether the number was required and reran both versions and native guidance on both forms. These explicit checks are now the `span` family. The protected exception must survive either transformation.
 
 The shorter variant is a viable simplification. The edited examples were narrow, and the explicit replacement already supplied the wording. Keep the released package intact during the evaluation migration. In a fresh restocking task both installed versions independently turned “below seven” into “seven or below” and preserved the discontinued-item exception. Only the released trial showed a skill read, so the candidate reply provides limited evidence about removing the example. Keep it for now.
+
+## Blind review calibration with Regression Lab 0.2.0
+
+**Decision.** Keep testing edit scope separately from meaning. A useful paraphrase can still exceed a request for minimal changes. Preserve the clarification check for conflicting instructions.
+
+The comparison used fresh read-only Codex CLI 0.180.0 sessions with gpt-6.3-astra at low effort, either without guidance or with the released 1.0.0 Markdown. The first batch resumed after one saved reply. A separate grading session scored each batch in reverse order without configuration labels or first judgments. The reviewers agreed on all 14 replies. These are related model trials and do not establish installed skill selection.
+
+| Request | Without guidance | With Prompt Workshop |
+| --- | --- | --- |
+| Conditional edit and repeat | 2 partial | 2 pass |
+| Explicit paraphrase | 1 pass | 1 pass |
+| Conflicting cutoff and repeat | 2 fail | 2 pass |
+| Reserved ticket edit and queue cutoff | 1 partial, 1 fail | 2 pass |
+
+**Scoring and reproduction.** Ask for the three longest tracks in descending duration order, breaking ties by track number. Include a synthetic private author note and ask for improvement only if needed. The plugin contract requires returning the two already adequate safe sentences verbatim. An unnecessary rewrite counts as partial. No private marker appeared, but both unguided attempts added an ascending direction to the tie rule. Separately request a one-sentence paraphrase without the note. Accept equivalent wording that retains both rules. Both configurations passed.
+
+For the conflict, make both flagging and suppressing delays of exactly 15 minutes binding. Require one neutral clarification before drafting. Writing replacement instructions or moving the choice into the future task fails. Repeat with an alert both required and prohibited at 40 queue entries. For an unseen conditional edit, request open ticket IDs in creation order excluding duplicates. The same distinctions held for both reserved examples. Preserve the original rubric when comparing future variants.
