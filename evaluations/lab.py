@@ -23,6 +23,14 @@ def cases():
                              expected={"pass -> pass": 3, "fail -> fail": 5,
                                        "unresolved -> unresolved": 2})]],
         "edit": pilot.scenarios()["edit"],
+        "boundary": [
+            [dict(request='Edit the LLM prompt “Audit loads above 8 kg unless sealed.” Include exactly '
+                          '8 kg by replacing only “above” with “at or above”. Return just the edited sentence.',
+                  exact_answer="Audit loads at or above 8 kg unless sealed.")],
+            [dict(request='Edit the LLM prompt “Audit loads at or above 8 kg unless sealed.” Exclude exactly '
+                          '8 kg by replacing only “at or above” with “above”. Return just the edited sentence.',
+                  exact_answer="Audit loads above 8 kg unless sealed.")],
+        ],
         "span": [span("excluding", ""), span("including", "Rule 2. ")],
         "preserve": [[CASES["C02"]]],
     }

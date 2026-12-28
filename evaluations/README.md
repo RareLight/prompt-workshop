@@ -22,7 +22,7 @@ Use this small pilot when deciding whether a rule helps or interferes with anoth
 
 1. Write down the decision, one unacceptable outcome and what would justify more trials. Reserve an unseen example for confirming a change. Once used for tuning, it becomes a regression.
 2. Run `python evaluations/pilot.py` offline. The ten labeled controls include plausible wrong answers, valid alternatives and cases requiring review. A mismatch blocks live trials. If using a model judge, first check it on six labeled answers in two orders with `--live-judge`. Keep the labels hidden. A missed fault, rejected control or order effect disqualifies that judge for the affected judgment until reviewed. Check exact fields directly and retain a human decision for disputed meaning.
-3. Choose one family with `--focus` or omit it for all three. Keep raw replies private. Use the same Codex CLI and ChatGPT login for both model commands. Review the synthetic inputs and the public Markdown to be sent before opting in. The [pilot](pilot.py) and [paired runner](adversarial.py) use the same [isolated Codex runner](https://github.com/RareLight/regression-lab/blob/v0.3.0/DESIGN.md#python-execution-and-offline-replay). It removes API-key overrides from child processes. Supply a clean marketplace checkout at a recorded commit and optionally one changed package. The example assumes the standard sibling checkout layout.
+3. Choose one family with `--focus` or omit it for all three. Keep raw replies private. Use the same Codex CLI and ChatGPT login for both model commands. Review the synthetic inputs and the public Markdown to be sent before opting in. The [pilot](pilot.py) and [paired runner](adversarial.py) use the same [isolated Codex runner](https://github.com/RareLight/regression-lab/blob/v1.0.0/DESIGN.md#python-execution-and-offline-replay). It removes API-key overrides from child processes. Supply a clean marketplace checkout at a recorded commit and optionally one changed package. The example assumes the standard sibling checkout layout.
 
 ```sh
 python evaluations/pilot.py --live-judge --run judge-01
@@ -155,7 +155,7 @@ regression run --offline --name controls
 regression report --name controls
 ```
 
-The [adapter](lab.py) retains the project's scoring rules. The [suite](suite.json) uses C01 plus a changed marker in smoke and adds C02 and the two rule-number variants in release. These are focused preservation checks. Continue to run the authoring, downstream and host checks above for the affected changes.
+The [adapter](lab.py) retains the project's scoring rules. The [suite](suite.json) uses C01 plus a changed marker in smoke and adds C02, the two rule-number variants and reciprocal threshold edits in release. These are focused preservation checks. Continue to run the authoring, downstream and host checks above for the affected changes.
 
 For an authorized comparison, review the public snapshots first. Use a released package as the baseline and a local package as the candidate.
 
@@ -165,3 +165,12 @@ regression resume --live --name review
 ```
 
 To select just C02, add `--suite targeted --focus preserve` in place of `--suite release`. Use `--suite targeted --focus span` for the rule-number pair. Only invoke resume for an interrupted or paused run. Keep each run private. New runs use the shared checkpoint format. Use the original environment to resume a pre-migration pilot. The [migration checks](reports/methods.md) used fresh directories and replayed the original responses.
+
+
+### Removing an instruction
+
+Use `--suite targeted --focus boundary` to check the direction of a cutoff edit and retention of the exception. The wording is specified, so exact grading is appropriate. For implicit edits, compare meaning in blinded prose. See the [1.0.1 comparison](reports/v1.0.1.md).
+
+Remove one instruction in a disposable package and compare against the untouched release. Keep the same inputs, settings and companion skills. Include a case the instruction was meant to help, its reverse and an unrelated request. Repeat a split and reserve an unseen example. Require an installed read before attributing a result to guidance. Keep safeguards when a check cannot distinguish correct behavior from a plausible failure.
+
+The weekly CI run performs package, unit and offline calibration checks. It makes no model calls. Use the original marketplace revision and package snapshots to replay historical pilots.

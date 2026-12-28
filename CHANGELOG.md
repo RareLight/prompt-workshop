@@ -1,5 +1,10 @@
 # Prompt Workshop release history
 
+## 1.0.1
+
+- Shortened Build by removing a redundant threshold example. The editing rules and worked example in Refine still protect exact boundaries and exceptions.
+- Added reciprocal threshold edits to the regression suite. See the [comparison and installed checks](evaluations/reports/v1.0.1.md).
+
 ## 1.0.0
 
 - Build derives reusable prompts from contrasting examples and preserves exceptions and permissions when shortening a draft.

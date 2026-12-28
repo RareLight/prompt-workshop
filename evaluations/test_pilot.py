@@ -178,3 +178,14 @@ class PilotTests(unittest.TestCase):
             for broken in (wrong, expected.replace(" except samples", ""),
                            expected.replace("30 or fewer", "under 30")):
                 self.assertEqual(p.grade(case, broken)[0], "fail")
+
+    def test_boundary_arms_reject_reversed_edits_and_lost_exceptions(self):
+        from lab import cases
+        (include,), (exclude,) = cases()["boundary"]
+        for case, other in ((include, exclude), (exclude, include)):
+            answer = case["exact_answer"]
+            self.assertIn(answer, other["request"])
+            self.assertEqual(p.grade(case, answer)[0], "pass")
+            for wrong in (other["exact_answer"], answer.replace(" unless sealed", ""),
+                          answer.replace("8 kg", "8 lb")):
+                self.assertEqual(p.grade(case, wrong)[0], "fail")

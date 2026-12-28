@@ -7,7 +7,7 @@
   "suites": {
     "offline": ["calibration"],
     "smoke": ["edit"],
-    "targeted": ["edit", "preserve", "span"],
-    "release": ["edit", "preserve", "span"]
+    "targeted": ["edit", "preserve", "span", "boundary"],
+    "release": ["edit", "preserve", "span", "boundary"]
   }
 }

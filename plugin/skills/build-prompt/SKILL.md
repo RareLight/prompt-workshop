@@ -68,5 +68,3 @@ Use one structure for the work and its output. State each finding or decision wh
 A simple edit usually stands alone. For prompt-only or span-only requests, give raw text without a heading, fence or note. Keep configuration separate.
 
 After the prompt, include only essential setup, consequential assumptions or changes, and requested commentary. Skip recapping the review. Include requested findings with consequences and any requested **proposed** tests with inputs, expected outcomes and failure conditions.
-
-**Example** • The draft is “Flag delays over three days except holidays.” The user wants day three included and only the rule returned. Give “Flag delays of three days or more except holidays.”
