@@ -1,5 +1,7 @@
 # Prompt Workshop implementation checklist
 
+The [draft decision register](DECISIONS.md#clarifying-contradictory-rules-and-examples) explains when to revisit the clarification rule.
+
 **Pilot complete.** Keep Build’s clarification paragraph in version 1.0.1. The [comparison report](evaluations/reports/clarification-pilot.md) records the [protocol](https://github.com/RareLight/regression-lab/blob/4d29be146399fbf60a21b73fa0225eb28a72ce35/EXPERIMENTS.md), two disposable variants, first attempts, repeats, held-out decisions and installed observations.
 
 ## 1. Define the comparison
