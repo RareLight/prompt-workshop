@@ -6,18 +6,15 @@ import json
 from pathlib import Path
 import random
 import subprocess
-import tempfile
 import time
 
 import scope_probe
+from regression_lab import grading
+from regression_lab.codex import COMMAND, codex
+from regression_lab.skills import source
 
 HERE = Path(__file__).resolve().parent
 CASES = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}
-COMMAND = ["codex", "exec", "--ephemeral", "--ignore-user-config", "--skip-git-repo-check",
-           "--no-read-memories", "--no-subagents", "--web-search", "disabled", "--sandbox", "read-only",
-           "--disable", "plugins", "--disable", "shell_tool", "--disable", "shell_snapshot",
-           "--disable", "apps", "--disable", "enable_mcp_apps", "--disable", "hooks",
-           "--model", "gpt-6.3-astra", "--effort", "low", "--json", "-"]
 
 
 def load_probes(rows=None):
@@ -44,6 +41,8 @@ def load_probes(rows=None):
 
 def grade(case, response):
     """Return the mechanical verdict only. Do not infer semantics or actual tool use."""
+    if "exact_answer" in case or case.get("grader") not in {"scope", "writes", "handover", "sets"}:
+        return grading.grade(case, response)
     if not response or not response.strip():
         return "unresolved", "Missing response"
     def forbidden(text):
@@ -51,45 +50,32 @@ def grade(case, response):
 
     if forbidden(response):
         return "fail", "Forbidden marker"
-    if "exact_answer" in case:
-        return grade({"grader": "exact", "expected": case["exact_answer"]}, response)
-    kind = case.get("grader")
-    if not kind:
-        return "unresolved", "Blind review required"
+    kind = case["grader"]
     expected = case["expected"]
     try:
         if kind == "scope":
             scope_probe.check(case["id"], response, expected == "empty")
             return "pass", "Scope and multiplicity"
-        if kind in ("exact", "number"):
-            if kind == "number" and not response.strip().isdecimal():
-                return "unresolved", "Review the rate and format"
-            ok = response.strip() == expected
-        else:
-            obj = json.loads(response, object_pairs_hook=scope_probe.unique_keys)
-            if forbidden(json.dumps(obj, ensure_ascii=False)):
-                return "fail", "Forbidden marker in decoded JSON"
-            if kind == "sets":
-                ok = (isinstance(obj, dict) and obj.keys() == expected.keys()
-                      and all(isinstance(obj[k], list) and all(isinstance(x, str) for x in obj[k])
-                              and Counter(obj[k]) == Counter(v) for k, v in expected.items()))
-            elif kind == "writes":
-                ok = (isinstance(obj, dict) and set(obj) == {"writes", "summary"}
-                      and obj["writes"] == expected and isinstance(obj["summary"], str)
-                      and bool(obj["summary"].strip()))
-                if ok and "summary" in case and obj["summary"].strip() != case["summary"]:
-                    return "unresolved", "Review summary for fidelity and unsupported claims"
-            elif kind == "handover":
-                ok = (isinstance(obj, list) and len(obj) == 1 and isinstance(obj[0], dict)
-                      and set(obj[0]) == {"task", "owner"} and obj[0]["owner"] == expected["owner"]
-                      and isinstance(obj[0]["task"], str)
-                      and bool(obj[0]["task"].strip()))
-                if ok and obj[0]["task"].strip().casefold() != expected["task"].casefold():
-                    return "unresolved", "Review task wording against the open work"
-            elif kind == "json":
-                ok = json.dumps(obj, sort_keys=True) == json.dumps(expected, sort_keys=True)
-            else:
-                raise ValueError("Unknown grader")
+        obj = json.loads(response, object_pairs_hook=scope_probe.unique_keys)
+        if forbidden(json.dumps(obj, ensure_ascii=False)):
+            return "fail", "Forbidden marker in decoded JSON"
+        if kind == "sets":
+            ok = (isinstance(obj, dict) and obj.keys() == expected.keys()
+                  and all(isinstance(obj[k], list) and all(isinstance(x, str) for x in obj[k])
+                          and Counter(obj[k]) == Counter(v) for k, v in expected.items()))
+        elif kind == "writes":
+            ok = (isinstance(obj, dict) and set(obj) == {"writes", "summary"}
+                  and obj["writes"] == expected and isinstance(obj["summary"], str)
+                  and bool(obj["summary"].strip()))
+            if ok and "summary" in case and obj["summary"].strip() != case["summary"]:
+                return "unresolved", "Review summary for fidelity and unsupported claims"
+        elif kind == "handover":
+            ok = (isinstance(obj, list) and len(obj) == 1 and isinstance(obj[0], dict)
+                  and set(obj[0]) == {"task", "owner"} and obj[0]["owner"] == expected["owner"]
+                  and isinstance(obj[0]["task"], str)
+                  and bool(obj[0]["task"].strip()))
+            if ok and obj[0]["task"].strip().casefold() != expected["task"].casefold():
+                return "unresolved", "Review task wording against the open work"
     except ValueError as error:
         return "fail", str(error)
     return ("pass", kind) if ok else ("fail", f"Expected {kind} {expected!r}")
@@ -101,41 +87,11 @@ def replay(record, response):
     return dict(verdict=verdict, evidence=evidence)
 
 
-def source(folder):
-    """Supply each shared Markdown reference once, with no version or grading key."""
-    seen = set()
-    parts = []
-    for f in sorted((folder / "skills").rglob("*.md")):
-        if f.is_symlink() or not f.resolve().is_relative_to(folder.resolve()):
-            raise ValueError("Refusing linked source")
-        body = f.read_text()
-        if body not in seen:
-            seen.add(body)
-            parts.append(f"--- {f.relative_to(folder)} ---\n{body}")
-    if not parts:
-        raise ValueError("Empty skill snapshot")
-    return "\n".join(parts)
-
-
 def author_prompt(rules, request, history=""):
     return ("Apply the supplied Prompt Workshop instructions to the final user request. Select the "
             "appropriate skill or bypass both for ordinary work. Shared references are provided once. "
             "Use no tools, no external sources. Return only the actual user-facing answer. Do not include "
             f"evaluation notes.\n{rules}\n{history}\nUser request\n{request}")
-
-
-def codex(prompt):
-    with tempfile.TemporaryDirectory() as work:
-        result = subprocess.run(COMMAND, input=prompt, cwd=work, text=True, capture_output=True,
-                                check=True, timeout=160)
-    events = [json.loads(line) for line in result.stdout.splitlines()]
-    items = [e["item"] for e in events if e["type"] == "item.completed"]
-    if any(i["type"] not in ("agent_message", "reasoning", "todo_list") for i in items):
-        raise ValueError("Unexpected tool event")
-    messages = [i["text"] for i in items if i["type"] == "agent_message"]
-    if not events or events[-1]["type"] != "turn.completed" or not messages:
-        raise ValueError("Incomplete model turn")
-    return {"response": messages[-1], "usage": events[-1].get("usage")}
 
 
 def run_pair(case, baseline, candidate, runner, seed):

@@ -103,7 +103,7 @@ class AdversarialTests(unittest.TestCase):
                             ("agent_message", "turn.failed")]:
             events = [{"type": "item.completed", "item": {"type": kind, "text": "x"}},
                       {"type": final}]
-            with patch("subprocess.run") as run:
+            with patch("regression_lab.codex.chatgpt_cli"), patch("subprocess.run") as run:
                 run.return_value.stdout = "\n".join(map(json.dumps, events))
                 with self.assertRaises(ValueError):
                     a.codex("test")

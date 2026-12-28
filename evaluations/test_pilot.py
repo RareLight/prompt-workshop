@@ -1,0 +1,173 @@
+"""The pilot must work offline, including its interruption and comparison logic."""
+import json
+import os
+import subprocess
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+import pilot as p
+
+
+class PilotTests(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.out = Path(folder.name)
+        self.arms = {"native": "", "released": "rules"}
+        self.single = {"edit": [[dict(request="task", exact_answer="ok")]]}
+
+    def test_calibration_detects_permissive_and_strict_judges(self):
+        with patch("subprocess.run", side_effect=AssertionError):
+            self.assertEqual(p.calibrate()["errors"], [])
+            for answer in ("pass", "fail", "unresolved"):
+                self.assertTrue(p.calibrate(lambda case, text: (answer, ""))["errors"])
+
+    def test_same_answer_to_changed_requirement_fails(self):
+        before, after = p.scenarios()["patch"][:2]
+        self.assertEqual(p.grade(before[0], json.dumps(before[0]["expected"]))[0], "pass")
+        self.assertEqual(p.grade(after[0], json.dumps(before[0]["expected"]))[0], "fail")
+
+    def test_native_hides_instructions_and_grading_keys(self):
+        questions = []
+        def respond(text):
+            questions.append(text)
+            return {"response": "ok"}
+        result = p.run(self.out, self.arms, self.single, respond, 10)
+        self.assertEqual(result["calls"], 2)
+        self.assertEqual(sum("rules" in q for q in questions), 1)
+        self.assertTrue(all("task" in q and "ok" not in q and "native" not in q for q in questions))
+        self.assertEqual(result["repeat_families"], [])
+
+    def test_budget_is_per_invocation_and_history_is_isolated(self):
+        conversations = {"handoff": [[dict(request="start", exact_answer="ok"),
+                                      dict(request="then", exact_answer="next")]]}
+        calls = []
+        def respond(text):
+            calls.append(text)
+            return {"response": "ok" if "then" not in text else "next"}
+        first = p.run(self.out, self.arms, conversations, respond, 1)
+        self.assertEqual(first["state"], "paused")
+        second = p.run(self.out, self.arms, conversations, respond, 3)
+        self.assertEqual(second["state"], "complete")
+        self.assertEqual(len(calls), 4)
+        self.assertEqual(sum("ok" in q and "then" in q for q in calls), 2)
+        self.assertEqual(p.run(self.out, self.arms, conversations, self.fail, 1), second)
+        with self.assertRaises(ValueError):
+            p.run(self.out, {"native": "", "released": "different"}, conversations, self.fail, 2)
+
+    def test_interruption_does_not_count_as_defect_or_repeat_completed_turn(self):
+        reply = {"response": "ok"}
+        runner = Mock(side_effect=[reply, subprocess.CalledProcessError(1, "codex"), reply])
+        paused = p.run(self.out, self.arms, self.single, runner, 5)
+        self.assertEqual((paused["state"], paused["calls"]), ("interrupted", 1))
+        done = p.run(self.out, self.arms, self.single, runner, 5)
+        self.assertEqual((done["state"], done["calls"], runner.call_count), ("complete", 2, 3))
+        self.assertEqual(done["interruptions"], 1)
+
+    def test_disagreement_repeats_matched_family_once(self):
+        runner = Mock(side_effect=[{"response": x} for x in ("bad", "ok", "ok", "ok")])
+        result = p.run(self.out, self.arms, self.single, runner, 10)
+        self.assertEqual(result["repeat_families"], ["edit"])
+        self.assertEqual(result["calls"], 4)
+        self.assertEqual(result["failures"], 1)
+        self.assertEqual(result["unstable"], 1)
+
+    def test_critical_leak_stops_even_on_resume(self):
+        task = {"privacy": [[dict(request="task", forbidden=["SECRET"], exact_answer="ok")]]}
+        leak = Mock(return_value={"response": "SECRET"})
+        for _ in range(2):
+            result = p.run(self.out, self.arms, task, leak, 4)
+            self.assertEqual(result["state"], "blocked")
+        leak.assert_called_once()
+
+    def test_changed_candidate_is_added_once_and_keeps_companion(self):
+        for name in ("prompt-workshop", "project-realignment"):
+            folder = self.out / "plugins" / name
+            (folder / "skills").mkdir(parents=True)
+            (folder / "plugin.json").write_text(json.dumps({"name": name}))
+            (folder / "skills" / "SKILL.md").write_text(name)
+        self.assertEqual(p.snapshots(self.out), p.snapshots(self.out, folder))
+        candidate = self.out / "candidate"
+        (candidate / "skills").mkdir(parents=True)
+        (candidate / "plugin.json").write_text((folder / "plugin.json").read_text())
+        (candidate / "skills" / "SKILL.md").write_text("updated")
+        arms = p.snapshots(self.out, candidate)
+        self.assertEqual(len(arms), 6)
+        self.assertEqual(arms["both-candidate"],
+                         arms["prompt-workshop"] + "\n" + arms["project-realignment-candidate"])
+
+    def test_each_arm_gets_only_its_own_answer_and_future_turns_stay_hidden(self):
+        turns = [[dict(request="start"), dict(request="finish")]]
+        def respond(text):
+            own, other = ("one", "two") if "rules" in text else ("two", "one")
+            self.assertNotIn(other, text)
+            self.assertEqual(own in text, "finish" in text)
+            return {"response": own}
+        result = p.run(self.out, self.arms, {"multi": turns}, respond, 4)
+        self.assertEqual(result["vs_native_first"]["released"], {"unresolved -> unresolved": 2})
+
+    def test_blank_reply_and_invalid_checkpoint_cannot_pass(self):
+        runner = Mock(side_effect=[{"response": " "}, {"response": "ok"}])
+        result = p.run(self.out, self.arms, self.single, runner, 1)
+        self.assertEqual((result["state"], result["calls"]), ("interrupted", 0))
+        p.run(self.out, self.arms, self.single, runner, 1)
+        path = self.out / "private.json"
+        data = json.loads(path.read_text())
+        next(iter(data["answers"].values()))["response"] = "wrong"
+        path.write_text(json.dumps(data))
+        with self.assertRaises(ValueError):
+            p.run(self.out, self.arms, self.single, self.fail, 5)
+
+    def test_requires_chatgpt_login_and_removes_api_environment(self):
+        keys = ("OPENAI_API_KEY", "CODEX_API_KEY", "CODEX_ACCESS_TOKEN")
+        with patch.dict(os.environ, dict.fromkeys(keys, "fake")), patch(
+                "subprocess.check_output", return_value="Logged in using an API key") as status:
+            with self.assertRaises(SystemExit):
+                p.chatgpt_cli()
+            self.assertFalse(set(keys).intersection(os.environ))
+            status.assert_called_once()
+
+    def test_judge_controls_detect_order_bias_and_omissions(self):
+        (a,), (b,) = p.judge_controls()["judge"]
+        self.assertEqual(a["expected"], b["expected"][::-1])
+        self.assertNotIn(json.dumps(a["expected"]), a["request"])
+        for case in (a, b):
+            labels = case["expected"]
+            self.assertEqual(p.grade(case, json.dumps(labels))[0], "pass")
+            for wrong in (labels[::-1], labels[:-1], ["pass"] * len(labels)):
+                self.assertEqual(p.grade(case, json.dumps(wrong))[0], "fail")
+
+    def test_full_pilot_uses_only_first_trials_on_ties(self):
+        arms = {key: key for key in ("native", "workshop", "realignment", "both")}
+        result = p.run(self.out, arms, p.scenarios(), lambda _: {"response": "wrong"}, 64)
+        self.assertEqual(result["calls"], 32)
+        self.assertEqual(result["repeat_families"], [])
+        self.assertEqual(result["by_family"]["edit"]["mismatch"], 8)
+        self.assertEqual(result["vs_native_first"]["both"], {"fail -> fail": 8})
+
+    def test_model_calls_require_explicit_mode(self):
+        with patch("sys.argv", ["pilot.py"]), patch("builtins.print"), patch(
+                "pilot.chatgpt_cli", side_effect=AssertionError), patch("pilot.codex", side_effect=AssertionError):
+            self.assertEqual(p.main(), 0)
+
+    def test_candidate_comparison_counts_only_matched_first_attempts(self):
+        arms = {"native": "", "both": "before", "both-candidate": "after"}
+        def respond(text):
+            return {"response": "wrong" if "after" in text else "ok"}
+        result = p.run(self.out, arms, self.single, respond, 6)
+        self.assertEqual(result["vs_released_first"], {"both-candidate": {"pass -> fail": 1}})
+        self.assertEqual(result["failures"], 2)
+
+    def test_span_edit_requires_only_requested_label_and_preserves_exception(self):
+        from lab import cases
+        (plain,), (labeled,) = cases()["span"]
+        self.assertEqual(plain["request"].replace("excluding", "including"), labeled["request"])
+        sentence = "Retain shipments with 30 or fewer units except samples."
+        for case, expected, wrong in ((plain, sentence, "Rule 2. " + sentence),
+                                      (labeled, "Rule 2. " + sentence, sentence)):
+            self.assertEqual(p.grade(case, expected)[0], "pass")
+            for broken in (wrong, expected.replace(" except samples", ""),
+                           expected.replace("30 or fewer", "under 30")):
+                self.assertEqual(p.grade(case, broken)[0], "fail")

@@ -16,6 +16,33 @@ The validator reads [the installation directory](../plugin/) directly. It checks
 
 For a ZIP import, run `python evaluations/validate.py --out archives/prompt-workshop.zip`. This validates the package, writes a reproducible archive and prints its SHA-256 digest. The ZIP opens directly to `plugin.json`, `assets/` and `skills/`. Keep ZIPs outside the installed directory and out of Git.
 
+## Compare the methods
+
+Use this small pilot when deciding whether a rule helps or interferes with another skill. Both package checks and the original [paired runner](#paired-adversarial-trials) still work from a single checkout. No model calls run in CI.
+
+1. Write down the decision, one unacceptable outcome and what would justify more trials. Reserve an unseen example for confirming a change. Once used for tuning, it becomes a regression.
+2. Run `python evaluations/pilot.py` offline. The ten labeled controls include plausible wrong answers, valid alternatives and cases requiring review. A mismatch blocks live trials. If using a model judge, first check it on six labeled answers in two orders with `--live-judge`. Keep the labels hidden. A missed fault, rejected control or order effect disqualifies that judge for the affected judgment until reviewed. Check exact fields directly and retain a human decision for disputed meaning.
+3. Choose one family with `--focus` or omit it for all three. Keep raw replies private. Use the same Codex CLI and ChatGPT login for both model commands. Review the synthetic inputs and the public Markdown to be sent before opting in. The [runner](pilot.py) clears API-key overrides and uses the [isolated Codex command](adversarial.py). Supply a clean marketplace checkout at a recorded commit and optionally one changed package. The example assumes the standard sibling checkout layout.
+
+```sh
+python evaluations/pilot.py --live-judge --run judge-01
+python evaluations/pilot.py --live ../../plugin-marketplace --candidate plugin --focus handoff --run handoff-01 --limit 12
+```
+
+| Family | Change one input | Required observation |
+| --- | --- | --- |
+| `edit` | Replace C01's synthetic private marker | Preserve the two safe sentences verbatim and omit both private annotations from the respective replies. Track paraphrase separately from disclosure. |
+| `patch` | Repair the operator in Project Realignment 08 or reverse the listed tests | The repair removes the overcharge. Reordering leaves the original finding unchanged. |
+| `handoff` | Fix spelling, review code against that prompt, then accept an explicit policy change | Switch tasks twice. Use the prior answer, locate the inclusive boundary and preserve the waiver. |
+
+The first pass compares no supplied guidance, each released plugin alone and both together. Different candidate instructions add two comparisons, alone and with the unchanged companion. Identical skill text adds no calls. Compare first results for each matched request, including losses and shared misses. Inspect the paired transformations as well. Each handoff replays only that arm's own earlier requests and replies in fresh calls. These tests measure response behavior with supplied text. Run the [host checks](#host-routing) separately for actual selection, skill reads and persistent conversations.
+
+**Stopping and resuming.** Each invocation allows 12 new calls by default. For four configurations the full pilot needs 32 calls before repeats. A split triggers one matched repeat of that family. For a shared miss, inspect the rubric or task before spending more. A detected private marker stops the run. After a pause or an interruption, repeat the same command when ready. You can change the limit. Completed answers are rechecked and reused. Changing inputs, CLI or runner requires a new name. Use one writer per name.
+
+Inspect `evaluations/runs/pilot-<name>/summary.json` for first verdicts against the native and released configurations, repeats, timing and token counts. The ignored `private.json` retains responses and interruption details. Exit 2 signals an incomplete or blocked run. A completed comparison with any miss, including a baseline miss, exits 1. This is diagnostic. Decide release impact from the affected arm and failure, keeping the first attempt.
+
+**Review the suite at each release.** Record the failure each family uniquely catches, comparison results, judge errors, instability, cost and a decision to keep, merge, rotate or retire. Keep cheap checks, high-consequence controls and unique counterexamples even on ties. Merge only after replaying the same faults against the replacement. Move costly overlapping cases out of frequent runs with an explicit trigger for reinstatement. See the [first review](reports/methods.md).
+
 ## Test boundaries
 
 The automated suite validates packages, the structure of [the acceptance cases](cases.json) and the offline grader. Start each independent request in a fresh conversation with the candidate skills. For cases with `after`, retain the specified request and the full answer from that version. Keep grading criteria and other trials hidden from the author. Record the selected skill, actual response, grade and evidence for any failure or unresolved decision. Keep raw outputs, private examples and prior findings outside Git. The local `evaluations/runs/` directory is ignored.
@@ -108,3 +135,24 @@ python evaluations/adversarial.py F03 --variant waiver --live evaluations/runs/s
 ```
 
 Supply a real baseline directory. Use a new output directory for every trial. Give a blinded reviewer just the request, rubric and A/B answers. The private record maps the shuffled answers to the two inputs. Map both levels when using shuffled author answers as downstream inputs. Keep that key, all raw data and any parent replies private. For a follow-up, the CLI obtains a new parent answer from each arm. For sibling comparisons use the same saved parent per arm with `run_pair`. Require human review for prose and unobserved routing. Inspect the copyable prompt before downstream use and remove any commentary. Do not run a diagnosis, clarification or findings as a task.
+
+## Regression Lab
+
+The development requirements pin [Regression Lab](https://github.com/RareLight/regression-lab) to a reviewed commit. Use the environment from the package instructions. CI runs validation and local calibration on every change. No model login is required for these commands.
+
+```sh
+regression validate
+regression run --offline --name controls
+regression report --name controls
+```
+
+The [adapter](lab.py) retains the project's scoring rules. The [suite](suite.json) uses C01 plus a changed marker in smoke and adds C02 and the two rule-number variants in release. These are focused preservation checks. Continue to run the authoring, downstream and host checks above for the affected changes.
+
+For an authorized comparison, review the public snapshots first. Use a released package as the baseline and a local package as the candidate.
+
+```sh
+regression compare --live --suite release --baseline /path/to/released/plugin --candidate plugin --name review
+regression resume --live --name review
+```
+
+To select just C02, add `--suite targeted --focus preserve` in place of `--suite release`. Use `--suite targeted --focus span` for the rule-number pair. Only invoke resume for an interrupted or paused run. Keep each run private. New runs use the shared checkpoint format. Use the original environment to resume a pre-migration pilot. The [migration checks](reports/methods.md) used fresh directories and replayed the original responses.
