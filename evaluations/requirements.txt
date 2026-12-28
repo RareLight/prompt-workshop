@@ -1,4 +1,4 @@
 jsonschema>=4.18,<5
 PyYAML>=6,<7
 Pillow>=10,<14
-regression-lab @ git+https://github.com/RareLight/regression-lab.git@65424960cb80645482c9e07c9d2f5875b3849aa0
+regression-lab @ git+https://github.com/RareLight/regression-lab.git@8366ba75ec475edd4f4f89efea63ab1b9d167008
