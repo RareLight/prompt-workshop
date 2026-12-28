@@ -1,6 +1,6 @@
 # Prompt Workshop implementation checklist
 
-The [draft decision register](DECISIONS.md#clarifying-contradictory-rules-and-examples) explains when to revisit the clarification rule.
+The draft register separates the [rejected clarification edit](DECISIONS.md#which-change-failed) from the [accepted threshold example removal](DECISIONS.md#shortening-boundary-examples-while-preserving-exceptions).
 
 **Pilot complete.** Keep Build’s clarification paragraph in version 1.0.1. The [comparison report](evaluations/reports/clarification-pilot.md) records the [protocol](https://github.com/RareLight/regression-lab/blob/4d29be146399fbf60a21b73fa0225eb28a72ce35/EXPERIMENTS.md), two disposable variants, first attempts, repeats, held-out decisions and installed observations.
 
@@ -29,4 +29,4 @@ The [draft decision register](DECISIONS.md#clarifying-contradictory-rules-and-ex
 - [x] Run the [package and evaluation checks](evaluations/README.md#check-the-package). Record snapshots, instruction size, first results, repeats, remaining limitations and the decision in a sanitized report. Distinguish a size reduction from an accuracy gain.
 - [x] Report repeated manual steps and evidence of their cost to Regression Lab. Follow the [contributor guide](CONTRIBUTING.md) for any release. A decision to retain the current package also closes the pilot.
 
-The [clarification controls](evaluations/README.md#clarification-and-failure-diagnosis) retain the equivalent-choice failure and an adjacent consistent request. The next integration question concerns automatic requests with no observed skill read. The marketplace owns that investigation. No change to the shared runner or installed package was needed.
+The [clarification controls](evaluations/README.md#clarification-and-failure-diagnosis) retain the equivalent-choice failure and an adjacent consistent request. The [marketplace follow-up](DECISIONS.md#clarifying-contradictory-rules-and-examples) found no command on the failed turn. Its cause remains unresolved. No change to the shared runner or installed package was needed.
