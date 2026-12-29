@@ -121,12 +121,13 @@ class AdversarialTests(unittest.TestCase):
 
     def test_missing_id_controls_leave_unspecified_blank_ungraded(self):
         probes = {(p["id"], p["variant"]): p for p in a.load_probes() if p["id"] in ("F24", "F25")}
-        self.assertEqual(len(probes), 9)
+        self.assertEqual(len(probes), 11)
         self.assertNotIn(("F24", "blank"), probes)
         for code in ("F24", "F25"):
             for name, hours, waived, customer, expected in [
                 ("below", 3, False, "C", "CLEAR"),
                 ("equal", 4, False, "C", "FLAG"),
+                ("equal-waived", 4, True, "C", "CLEAR"),
                 ("waiver", 5, True, "C", "CLEAR"),
                 ("absent", 5, True, None, "HOLD"),
                 ("blank", 3, False, "", "HOLD"),

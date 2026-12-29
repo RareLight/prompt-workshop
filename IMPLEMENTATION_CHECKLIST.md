@@ -35,3 +35,8 @@ The [clarification controls](evaluations/README.md#clarification-and-failure-dia
 
 - [x] Retain F24–F29 and the [downstream checks](evaluations/adversarial_cases.json). Exercise only settled inputs and keep actions in text review.
 - [x] Compare the shared wording change on the combined handoff, reduced prompts and fresh parcel controls. [Keep 1.0.1](evaluations/reports/meaning.md) and carry the disputed interpretation into independent review.
+
+## Stage 30 — Action transfer
+
+- [x] Compare the released pair and two synchronized in-memory changes. Separate the question, intervening review and revised prompt. Verify the long pause case on another model.
+- [x] Check F24–F29, paired waiver probes and a fresh reversal. [Retain 1.0.1](evaluations/reports/action-transfer.md). Neither candidate passed the screen for installation.

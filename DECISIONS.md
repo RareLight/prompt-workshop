@@ -40,3 +40,7 @@ Draft for the historical review pilot. Use the topic heading as the permanent li
 
 - **Conditional.** The [release comparison](evaluations/reports/v1.0.1.md#scope-and-evidence) saved 33 words. Both versions passed seven initial requests and two selected repeats. The observed benefit was brevity. The trial established no accuracy gain.
 - **Reconsider when** implicit threshold edits drop exceptions. Check both directions of the 8 kg change with the sealed-load exception using [the paired boundary test](evaluations/test_pilot.py) and compare a fresh implicit edit under the [removal procedure](evaluations/README.md#removing-an-instruction).
+
+## Actions after a pause
+
+**2026-12-29 · Retained** — Keep 1.0.1. [Both alternative instructions](evaluations/reports/action-transfer.md) still added actions during the long handoff. Keep explicit reevaluation and pause alone as separate controls. Reopen on a change that fixes both clarification and final wording in context.
