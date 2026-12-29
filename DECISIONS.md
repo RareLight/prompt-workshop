@@ -46,3 +46,5 @@ Draft for the historical review pilot. Use the topic heading as the permanent li
 **2026-12-29 · Retained** — Keep 1.0.1. [Both alternative instructions](evaluations/reports/action-transfer.md) still added actions during the long handoff. Keep explicit reevaluation and pause alone as separate controls. Reopen on a change that fixes both clarification and final wording in context.
 
 **Build follow-up · Held for further evidence** — The [action scope candidate](evaluations/reports/action-scope.md) preserved both the label choice and the pause on Astra. Sol added reevaluation once. A repeat passed with two wordings. Keep 1.0.1 and require stable results on fresh material before release. The automatic conflict miss had no verified skill read.
+
+**Adopted in 1.0.2.** [Exhibit intake](evaluations/reports/v1.0.2.md) exposed an invented permission at clarification even when the final draft passed. Keep the Build change. Reopen on a new extra action, a missing explicit follow-up or a verified selection failure. Retain the earlier Sol result and test routing independently.

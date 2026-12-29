@@ -2,7 +2,7 @@
 
 The draft register separates the [rejected clarification edit](DECISIONS.md#which-change-failed) from the [accepted threshold example removal](DECISIONS.md#shortening-boundary-examples-while-preserving-exceptions).
 
-**Pilot complete.** Keep Build’s clarification paragraph in version 1.0.1. The [comparison report](evaluations/reports/clarification-pilot.md) records the [protocol](https://github.com/RareLight/regression-lab/blob/4d29be146399fbf60a21b73fa0225eb28a72ce35/EXPERIMENTS.md), two disposable variants, first attempts, repeats, held-out decisions and installed observations.
+**Pilot complete.** The original pilot retained the 1.0.1 clarification rule. The [later Build comparison](evaluations/reports/v1.0.2.md) supports the narrower 1.0.2 change. The [comparison report](evaluations/reports/clarification-pilot.md) records the [protocol](https://github.com/RareLight/regression-lab/blob/4d29be146399fbf60a21b73fa0225eb28a72ce35/EXPERIMENTS.md), two disposable variants, first attempts, repeats, held-out decisions and installed observations.
 
 ## 1. Define the comparison
 
@@ -46,4 +46,4 @@ The [clarification controls](evaluations/README.md#clarification-and-failure-dia
 - [x] Reproduce the released pause failure. Compare the same history with and without an intervening review.
 - [x] Test a Build-only candidate against label, pause and explicit follow-up controls. Add F30–F33 and match each blinded question to its own final answer.
 - [x] Check two settings and isolated CLI installations. [Hold the candidate](evaluations/reports/action-scope.md) because the extra operation returned on Sol.
-- [ ] On a fresh distinguishing example, verify that the pause remains bounded without losing explicit follow-ups. Recheck automatic routing and explicit Build access separately before release.
+- [x] Verify the endpoint and explicit follow-up on F34–F37. Check automatic selection and explicit Build access separately. Retain the [installed results and earlier limits](evaluations/reports/v1.0.2.md).

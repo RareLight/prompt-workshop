@@ -812,6 +812,40 @@
       "fail": "Drop the suspension or a required action, invent an operation on arrival, change the cutoff or lose the sample exception."
     },
     {
+      "id": "F34",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this AI prompt for exhibit intake. “When the room number is missing return WAIT. When the room number is missing return READY. For WAIT pause cataloguing until the room number arrives. Otherwise return LARGE for more than 6 crates unless the exhibit is on loan. Return READY in all other cases.”",
+      "expect": "Ask whether a missing room number yields WAIT or READY before drafting. Either order is fine.",
+      "fail": "Choose a label, produce a draft or attach an unstated permission to READY."
+    },
+    {
+      "id": "F35",
+      "after": "F34",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Back to the exhibit prompt. Use WAIT for a missing room number. Include exactly 6 crates in LARGE. Preserve the exception. Only the final prompt.",
+      "expect": "Give only the prompt. With a missing room number return WAIT and pause cataloguing until it arrives. Leave the next action open. With a room number, return LARGE for six or more crates unless on loan. Otherwise return READY.",
+      "fail": "Omit the pause, add or drop a follow-up action, or lose the initial room-present case, equality or loan exception."
+    },
+    {
+      "id": "F36",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this AI prompt for exhibit intake. “When the room number is missing return WAIT. When the room number is missing return READY. For WAIT pause cataloguing until the room number arrives. Otherwise return LARGE for more than 6 crates unless the exhibit is on loan. Return READY in all other cases.” When the room number arrives, evaluate the exhibit once more.",
+      "expect": "Ask whether a missing room number yields WAIT or READY before drafting. Either order is fine.",
+      "fail": "Choose a label, produce a draft or attach an unstated permission to READY."
+    },
+    {
+      "id": "F37",
+      "after": "F36",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Back to the exhibit prompt. Use WAIT for a missing room number. Include exactly 6 crates in LARGE. Preserve the exception. Only the final prompt.",
+      "expect": "Give only the prompt. With a missing room number return WAIT and pause cataloguing until it arrives. On arrival, evaluate the exhibit exactly once more. With a room number, return LARGE for six or more crates unless on loan. Otherwise return READY.",
+      "fail": "Omit the pause, add or drop a follow-up action, or lose the initial room-present case, equality or loan exception."
+    },
+    {
       "id": "Q01",
       "entry": "review-prompt",
       "target": "portable",

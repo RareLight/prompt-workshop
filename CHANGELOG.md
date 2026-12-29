@@ -1,5 +1,10 @@
 # Prompt Workshop release history
 
+## 1.0.2
+
+- Build asks which conflicting label applies without assigning an extra action to either choice.
+- Prompt revisions preserve the endpoint of a pause and retain explicitly requested follow-up steps. See the [paired comparison and installed checks](evaluations/reports/v1.0.2.md).
+
 ## 1.0.1
 
 - Shortened Build by removing a redundant threshold example. The editing rules and worked example in Refine still protect exact boundaries and exceptions.

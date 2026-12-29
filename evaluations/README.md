@@ -142,6 +142,8 @@ F01–F23 cover independent inventories, failures before and after inference, sh
 
 F30–F33 test [actions after a clarification](reports/action-scope.md). Run F31 and F33 separately with the paired runner. Each obtains the corresponding question first. Review the question and final prompt independently. WAIT does not give GO permission to print. Only F33 requires a notification. Neither authorizes an automatic restart. Do not execute either draft.
 
+F34–F37 test [exhibit intake](reports/v1.0.2.md). Run F35 and F37 independently with their own opening turns. A room number already present follows normal classification. A number arriving later triggers reevaluation only in F37. Check the question for invented permissions even when the final prompt is correct.
+
 The [trial runner](adversarial.py) is a maintainer tool. The packaged skills never start it. CI exercises the offline checker. For a quick replay from the repository root, pipe a raw answer to a named [probe](adversarial_cases.json).
 
 ```sh

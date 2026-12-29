@@ -30,7 +30,7 @@ class AdversarialTests(unittest.TestCase):
             self.assertEqual((record["cli"], record["command"]), (runner.cli, list(runner.command)))
 
     def test_action_followups_preserve_blind_pairing(self):
-        for case, seed in [('F31', 0), ('F33', 1)]:
+        for case, seed in [('F31', 0), ('F33', 1), ('F35', 1), ('F37', 0)]:
             with self.subTest(case=case), TemporaryDirectory() as tmp:
                 root = Path(tmp).resolve()
                 out = root / "runs" / "pair"
@@ -57,6 +57,12 @@ class AdversarialTests(unittest.TestCase):
         self.assertEqual(notify, plain + " When the proof arrives, notify the operator once.")
         self.assertEqual(a.CASES["F31"]["request"], a.CASES["F33"]["request"])
         self.assertEqual([a.CASES[k]["after"] for k in ("F31", "F33")], ["F30", "F32"])
+
+    def test_exhibit_controls_distinguish_a_pause_from_an_explicit_retry(self):
+        plain, retry = (a.CASES[k]["request"] for k in ("F34", "F36"))
+        self.assertEqual(retry, plain + " When the room number arrives, evaluate the exhibit once more.")
+        self.assertEqual(a.CASES["F35"]["request"], a.CASES["F37"]["request"])
+        self.assertEqual([a.CASES[k]["after"] for k in ("F35", "F37")], ["F34", "F36"])
 
     def test_inventory_and_invalid_variants(self):
         probes = a.load_probes()

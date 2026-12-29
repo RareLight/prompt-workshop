@@ -181,7 +181,7 @@ class ArtifactTests(unittest.TestCase):
                 with self.subTest(case=case["id"]):
                     parent = by_id[case["after"]]
                     self.assertNotIn("after", parent)
-                    origin = "build-prompt" if case["id"] in {"F31", "F33"} else "review-prompt"
+                    origin = "build-prompt" if case["id"] in {"F31", "F33", "F35", "F37"} else "review-prompt"
                     self.assertEqual(parent["entry"], origin)
                     self.assertEqual(case["entry"], "build-prompt")
                     self.assertEqual(case["target"], parent["target"])

@@ -1,6 +1,6 @@
 # Prompt Workshop
 
-**[1.0.1](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.1)** · [Download ZIP](https://github.com/RareLight/plugin-marketplace/releases/download/prompt-workshop-v1.0.1/prompt-workshop-v1.0.1.zip) · [Evaluation report](evaluations/reports/v1.0.1.md)
+**[1.0.2](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.2)** · [Download ZIP](https://github.com/RareLight/plugin-marketplace/releases/download/prompt-workshop-v1.0.2/prompt-workshop-v1.0.2.zip) · [Evaluation report](evaluations/reports/v1.0.2.md)
 
 Prompt Workshop builds, adapts and reviews LLM prompts. A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
