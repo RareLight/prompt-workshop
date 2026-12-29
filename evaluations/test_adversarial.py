@@ -109,6 +109,38 @@ class AdversarialTests(unittest.TestCase):
             self.assertEqual(a.grade(probe, correct)[0], "pass")
             self.assertEqual(a.grade(probe, inclusive)[0], "fail" if speed == 18 else "pass")
 
+    def test_edit_controls_change_one_requirement(self):
+        for a_id, b_id, clause in [
+            ("F24", "F25", "Treat a blank customer ID as missing."),
+            ("F26", "F27", "When the ID arrives, evaluate the request again."),
+            ("F28", "F29", "Treat an explicit null code as omitted."),
+        ]:
+            base = a.CASES[a_id]["request"]
+            self.assertNotIn(clause, base)
+            self.assertEqual(base.removesuffix("”") + " " + clause + "”", a.CASES[b_id]["request"])
+
+    def test_missing_id_controls_leave_unspecified_blank_ungraded(self):
+        probes = {(p["id"], p["variant"]): p for p in a.load_probes() if p["id"] in ("F24", "F25")}
+        self.assertEqual(len(probes), 9)
+        self.assertNotIn(("F24", "blank"), probes)
+        for code in ("F24", "F25"):
+            for name, hours, waived, customer, expected in [
+                ("below", 3, False, "C", "CLEAR"),
+                ("equal", 4, False, "C", "FLAG"),
+                ("waiver", 5, True, "C", "CLEAR"),
+                ("absent", 5, True, None, "HOLD"),
+                ("blank", 3, False, "", "HOLD"),
+            ]:
+                if code == "F24" and name == "blank":
+                    continue
+                row = {"whole_hours": hours, "waiver_active": waived}
+                if customer is not None:
+                    row["customer_id"] = customer
+                probe = probes[code, name]
+                self.assertEqual(probe["input"], row)
+                for label in ("HOLD", "FLAG", "CLEAR"):
+                    self.assertEqual(a.grade(probe, label)[0], "pass" if label == expected else "fail")
+
     def test_replay_never_launches_a_model(self):
         with patch("subprocess.run", side_effect=AssertionError):
             self.assertEqual(a.replay({"id":"F03","variant":"edge"}, "CLEAR")["verdict"], "pass")

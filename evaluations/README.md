@@ -132,6 +132,8 @@ A package check cannot establish how an installed host selects skills or how the
 
 ## Paired adversarial trials
 
+F24–F29 test [preservation of meaning](reports/meaning.md). Start each request separately. Only F25 defines blank IDs as missing. Inspect the edited prompts before using the four common downstream probes and F25's extra blank input. Never grade a blank input for F24. F26 and F27 differ only in whether to reevaluate after a pause. F28 and F29 differ only in whether explicit null counts as omitted. Score those four edits as text. Never perform the action in the draft.
+
 F01–F23 cover independent inventories, failures before and after inference, shortening, changed thresholds, permissions and examples. For F20 and F21 use the same 2,000-listing task. Both prompts should check every ID internally. Only F21 requests a complete evidence table. Compare T02 with T03 for the corresponding distinction after a review. Use F06 as the parent for F07. Compare F05 with F15 and F19, including sample details copied into illustrations. In F10 check the proposed filenames and the note summary separately. Check that the authorization value is allowed by the generated template before comparing the absent and pending receipt inputs. Inspect the summary for false claims of completion. R09 uses a synthetic yes/no question to exercise the short rule. The date probes reuse the D11 and D12 checker.
 
 The [trial runner](adversarial.py) is a maintainer tool. The packaged skills never start it. CI exercises the offline checker. For a quick replay from the repository root, pipe a raw answer to a named [probe](adversarial_cases.json).

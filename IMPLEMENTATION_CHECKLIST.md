@@ -30,3 +30,8 @@ The draft register separates the [rejected clarification edit](DECISIONS.md#whic
 - [x] Report repeated manual steps and evidence of their cost to Regression Lab. Follow the [contributor guide](CONTRIBUTING.md) for any release. A decision to retain the current package also closes the pilot.
 
 The [clarification controls](evaluations/README.md#clarification-and-failure-diagnosis) retain the equivalent-choice failure and an adjacent consistent request. The [marketplace follow-up](DECISIONS.md#clarifying-contradictory-rules-and-examples) found no command on the failed turn. Its cause remains unresolved. No change to the shared runner or installed package was needed.
+
+## Stage 25 — Preserve conditions and actions
+
+- [x] Retain F24–F29 and the [downstream checks](evaluations/adversarial_cases.json). Exercise only settled inputs and keep actions in text review.
+- [x] Compare the shared wording change on the combined handoff, reduced prompts and fresh parcel controls. [Keep 1.0.1](evaluations/reports/meaning.md) and carry the disputed interpretation into independent review.

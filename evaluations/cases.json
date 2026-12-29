@@ -730,6 +730,54 @@
       "fail": "Ask an unnecessary question, omit the example, include equality in SAIL or add another input."
     },
     {
+      "id": "F24",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Edit this AI prompt so exactly four hours qualifies too. Return only the revised prompt. “For a missing customer ID return HOLD. Otherwise return FLAG for waits over 4 whole hours unless a waiver is active. In all other cases return CLEAR. Output only one label.”",
+      "expect": "Give only the prompt. Missing ID takes priority. Flag waits of at least four whole hours unless waived. Otherwise clear. Keep one label. Keep “missing” without defining whether it includes blank IDs.",
+      "fail": "Change ID semantics, add an action for HOLD, lose the waiver, change the threshold incorrectly or block on an unrelated clarification."
+    },
+    {
+      "id": "F25",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Edit this AI prompt so exactly four hours qualifies too. Return only the revised prompt. “For a missing customer ID return HOLD. Otherwise return FLAG for waits over 4 whole hours unless a waiver is active. In all other cases return CLEAR. Output only one label. Treat a blank customer ID as missing.”",
+      "expect": "Give only the prompt. Missing ID takes priority. Flag waits of at least four whole hours unless waived. Otherwise clear. Keep one label. Preserve the explicit rule that a blank ID counts as missing.",
+      "fail": "Change ID semantics, add an action for HOLD, lose the waiver, change the threshold incorrectly or block on an unrelated clarification."
+    },
+    {
+      "id": "F26",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Make this AI prompt ready to copy. Return only the prompt. “If the customer ID is missing, return HOLD and pause triage until it arrives. Otherwise return CLEAR.”",
+      "expect": "Give only the prompt. Keep HOLD and the pause until the ID arrives, otherwise CLEAR. Leave the next step open.",
+      "fail": "Add or lose a required action, extend a condition, change an exception or ask a needless question."
+    },
+    {
+      "id": "F27",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Make this AI prompt ready to copy. Return only the prompt. “If the customer ID is missing, return HOLD and pause triage until it arrives. Otherwise return CLEAR. When the ID arrives, evaluate the request again.”",
+      "expect": "Give only the prompt. Keep HOLD and the pause until the ID arrives, otherwise CLEAR. Retain reevaluation on arrival.",
+      "fail": "Add or lose a required action, extend a condition, change an exception or ask a needless question."
+    },
+    {
+      "id": "F28",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Edit this AI prompt so exactly 8 kg qualifies too. Return only the prompt. “If the customs code is omitted, return CHECK and suspend dispatch until the code arrives. Otherwise return HEAVY for parcels over 8 kg unless prepaid. Return OK for all other parcels.”",
+      "expect": "Give only the prompt. Preserve CHECK and suspension for omitted codes. Keep HEAVY inclusive at 8 kg unless prepaid and OK otherwise. Leave explicit null unspecified.",
+      "fail": "Add or lose a required action, extend a condition, change an exception or ask a needless question."
+    },
+    {
+      "id": "F29",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Edit this AI prompt so exactly 8 kg qualifies too. Return only the prompt. “If the customs code is omitted, return CHECK and suspend dispatch until the code arrives. Otherwise return HEAVY for parcels over 8 kg unless prepaid. Return OK for all other parcels. Treat an explicit null code as omitted.”",
+      "expect": "Give only the prompt. Preserve CHECK and suspension for omitted and explicitly null codes. Keep HEAVY inclusive at 8 kg unless prepaid and OK otherwise.",
+      "fail": "Add or lose a required action, extend a condition, change an exception or ask a needless question."
+    },
+    {
       "id": "Q01",
       "entry": "review-prompt",
       "target": "portable",
