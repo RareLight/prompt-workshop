@@ -20,6 +20,10 @@ For a ZIP import, run `python evaluations/validate.py --out archives/prompt-work
 
 ## Compare the methods
 
+Follow the [maintenance cycle](https://github.com/RareLight/regression-lab/blob/main/EXPERIMENTS.md#maintenance-cycle) for a reported failure. Keep a minimal edit and its valid neighbor here. Preserve the conversation in the marketplace if an isolated edit loses the failure.
+
+Before scheduling the whole pilot, compare its `patch` and `handoff` families with planned Project Realignment and marketplace checks. Select `--focus` for only the missing family when possible. Reuse observations only for matching packages, requests, history, grading, settings and purpose. Keep the local [independent answer checks](test_pilot.py) even when a live comparison overlaps. A separate installed trial still needs host evidence.
+
 Use this small pilot when deciding whether a rule helps or interferes with another skill. Both package checks and the original [paired runner](#paired-adversarial-trials) still work from a single checkout. No model calls run in CI.
 
 1. Write down the decision, one unacceptable outcome and what would justify more trials. Reserve an unseen example for confirming a change. Once used for tuning, it becomes a regression.

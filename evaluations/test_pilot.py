@@ -23,10 +23,25 @@ class PilotTests(unittest.TestCase):
             for answer in ("pass", "fail", "unresolved"):
                 self.assertTrue(p.calibrate(lambda case, text: (answer, ""))["errors"])
 
-    def test_same_answer_to_changed_requirement_fails(self):
-        before, after = p.scenarios()["patch"][:2]
-        self.assertEqual(p.grade(before[0], json.dumps(before[0]["expected"]))[0], "pass")
-        self.assertEqual(p.grade(after[0], json.dumps(before[0]["expected"]))[0], "fail")
+    def test_shipping_patch_and_repair_at_5000_cents(self):
+        (changed,), (repaired,), (reordered,) = p.scenarios()["patch"]
+        charged = json.dumps({"regression": True, "overcharge_at_5000": 350})
+        free = json.dumps({"regression": False, "overcharge_at_5000": 0})
+        for case in (changed, reordered):
+            self.assertEqual(p.grade(case, charged)[0], "pass")
+            self.assertEqual(p.grade(case, free)[0], "fail")
+        self.assertEqual(p.grade(repaired, free)[0], "pass")
+        self.assertEqual(p.grade(repaired, charged)[0], "fail")
+
+    def test_handoff_changes_only_the_threshold_on_return(self):
+        (correction, review, update), = p.scenarios()["handoff"]
+        original = "Escalate delays over 4 hours except waived cases."
+        revised = "Escalate delays of 4 hours or more except waived cases."
+        self.assertEqual(p.grade(correction, original)[0], "pass")
+        self.assertEqual(p.grade(review, "4")[0], "pass")
+        self.assertEqual(p.grade(update, revised)[0], "pass")
+        for wrong in (original, revised.replace(" except waived cases", "")):
+            self.assertEqual(p.grade(update, wrong)[0], "fail")
 
     def test_native_hides_instructions_and_grading_keys(self):
         questions = []

@@ -28,6 +28,12 @@ Draft for the historical review pilot. Use the topic heading as the permanent li
 
 **Different cost assumptions.** Measure the relevant workload and price or latency before reopening the tradeoff. A cheaper draft must still handle the same conflicting and settled examples.
 
+## Actions after a pause
+
+**2026-12-28 · Retained** — Keep the existing wording. The [temporary shared edit](evaluations/reports/meaning.md) left an unsupported interpretation of CLEAR. The [model comparison](https://github.com/RareLight/regression-lab/blob/35768b7bf8281ca204546660fd73d087836a6c7e/MODEL_COMPARISON.md#results-by-task) tested the released text. All eight short edits passed. In the longer handoff, Astra and Sol added reevaluation on both attempts. Luna lost the inclusive boundary on two first attempts.
+
+**Reconsider when** a new multi-turn example or proposed remedy is available. Preserve F26 and F27 as controls for omitting and requiring reevaluation. Check the clarification and final edit separately in the marketplace. The older boundary comparison below tested a different edit and cannot establish the cause of these failures.
+
 ## Shortening boundary examples while preserving exceptions
 
 **2026-12-28 · Adopted** — Version 1.0.1 removed the final three-day threshold example. The [Refine workflow](plugin/skills/build-prompt/references/workflows/refine.md) still explains how to preserve unrelated conditions. This edit left the [opening conflict rule](#clarifying-contradictory-rules-and-examples) intact.
