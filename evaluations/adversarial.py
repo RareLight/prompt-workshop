@@ -153,17 +153,21 @@ def main():
     runner = CodexRunner()
     args.out.mkdir(parents=True, exist_ok=False)
     arms = [(f.read_text() if args.variant else source(f), {}) for f in args.live]
+    parent_replies = {}
     if "after" in case:
         parent = CASES[case["after"]]
         prior = run_pair(parent, *arms, runner, args.seed)
         (args.out / "parent.json").write_text(json.dumps(prior))
         for r in prior:
+            parent_replies[r["arm"]] = r["response"]
             arms[int(r["arm"] == "candidate")][1][parent["id"]] = (parent["request"], r["response"])
     records = run_pair(case, *arms, runner, args.seed)
     (args.out / "private.json").write_text(json.dumps(dict(command=runner.command, cli=runner.cli,
                                                          records=records)))
     for label, record in zip("AB", records):
         (args.out / f"{label}.txt").write_text(record["response"])
+        if parent_replies:
+            (args.out / f"{label}-parent.txt").write_text(parent_replies[record["arm"]])
     print(args.out)
     if args.variant or "exact_answer" in case:
         return int(any(r["verdict"] != "pass" for r in records))

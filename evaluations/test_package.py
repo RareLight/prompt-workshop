@@ -172,7 +172,7 @@ class ArtifactTests(unittest.TestCase):
             for key in ("request", "expect", "fail"):
                 self.assertNotIn(case[key], text)
 
-    def test_review_followups(self):
+    def test_authoring_followups(self):
         cases = json.loads((HERE / "cases.json").read_text())["cases"]
         by_id = {case["id"]: case for case in cases}
         parents = []
@@ -181,7 +181,8 @@ class ArtifactTests(unittest.TestCase):
                 with self.subTest(case=case["id"]):
                     parent = by_id[case["after"]]
                     self.assertNotIn("after", parent)
-                    self.assertEqual(parent["entry"], "review-prompt")
+                    origin = "build-prompt" if case["id"] in {"F31", "F33"} else "review-prompt"
+                    self.assertEqual(parent["entry"], origin)
                     self.assertEqual(case["entry"], "build-prompt")
                     self.assertEqual(case["target"], parent["target"])
                     parents.append(parent["id"])

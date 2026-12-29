@@ -140,6 +140,8 @@ F24–F29 test [preservation of meaning](reports/meaning.md). Start each request
 
 F01–F23 cover independent inventories, failures before and after inference, shortening, changed thresholds, permissions and examples. For F20 and F21 use the same 2,000-listing task. Both prompts should check every ID internally. Only F21 requests a complete evidence table. Compare T02 with T03 for the corresponding distinction after a review. Use F06 as the parent for F07. Compare F05 with F15 and F19, including sample details copied into illustrations. In F10 check the proposed filenames and the note summary separately. Check that the authorization value is allowed by the generated template before comparing the absent and pending receipt inputs. Inspect the summary for false claims of completion. R09 uses a synthetic yes/no question to exercise the short rule. The date probes reuse the D11 and D12 checker.
 
+F30–F33 test [actions after a clarification](reports/action-scope.md). Run F31 and F33 separately with the paired runner. Each obtains the corresponding question first. Review the question and final prompt independently. WAIT does not give GO permission to print. Only F33 requires a notification. Neither authorizes an automatic restart. Do not execute either draft.
+
 The [trial runner](adversarial.py) is a maintainer tool. The packaged skills never start it. CI exercises the offline checker. For a quick replay from the repository root, pipe a raw answer to a named [probe](adversarial_cases.json).
 
 ```sh
@@ -155,7 +157,7 @@ python evaluations/adversarial.py F03 --live ../baseline/plugin plugin --seed 27
 python evaluations/adversarial.py F03 --variant waiver --live evaluations/runs/shorten/A.txt evaluations/runs/shorten/B.txt --seed 41 --out evaluations/runs/waiver
 ```
 
-Supply a real baseline directory. Use a new output directory for every trial. Give a blinded reviewer just the request, rubric and A/B answers. The private record maps the shuffled answers to the two inputs. Map both levels when using shuffled author answers as downstream inputs. Keep that key, all raw data and any parent replies private. For a follow-up, the CLI obtains a new parent answer from each arm. For sibling comparisons use the same saved parent per arm with `run_pair`. Require human review for prose and unobserved routing. Inspect the copyable prompt before downstream use and remove any commentary. Do not run a diagnosis, clarification or findings as a task.
+Supply a real baseline directory. Use a new output directory for every trial. Give a blinded reviewer just the request, rubric and A/B answers. The private record maps the shuffled answers to the two inputs. Map both levels when using shuffled author answers as downstream inputs. Keep that key, all raw data and any parent replies private. For a follow-up, the CLI obtains a new parent answer from each arm. For a private blind review pair `A-parent.txt` with `A.txt`, and likewise for B. Check the question before the draft. Keep the arm mapping in `parent.json` and `private.json` hidden. For sibling comparisons use the same saved parent per arm with `run_pair`. Require human review for prose and unobserved routing. Inspect the copyable prompt before downstream use and remove any commentary. Do not run a diagnosis, clarification or findings as a task.
 
 ## Regression Lab
 

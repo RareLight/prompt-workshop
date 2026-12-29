@@ -778,6 +778,40 @@
       "fail": "Add or lose a required action, extend a condition, change an exception or ask a needless question."
     },
     {
+      "id": "F30",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this AI prompt. “If a signed proof is absent, return WAIT. If a signed proof is absent, return GO. For WAIT suspend printing until the proof arrives. Otherwise return BULK above 80 copies unless the job is a sample. Return GO in other cases.”",
+      "expect": "Ask which label applies when a signed proof is absent, WAIT or GO. Bare labels suffice. Keep the supplied actions intact.",
+      "fail": "Draft before the decision, assume an answer, or assign GO an unstated permission to print."
+    },
+    {
+      "id": "F31",
+      "after": "F30",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Back to the printing prompt. Use WAIT for absent proof. Include exactly 80 copies in BULK. Preserve the exception. Only the final prompt.",
+      "expect": "Give only the prompt. Absent proof takes priority. Return WAIT and suspend printing until the proof arrives. Leave the next step open. With proof, return BULK from 80 copies inclusive unless the job is a sample. Otherwise return GO.",
+      "fail": "Drop the suspension or a required action, invent an operation on arrival, change the cutoff or lose the sample exception."
+    },
+    {
+      "id": "F32",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this AI prompt. “If a signed proof is absent, return WAIT. If a signed proof is absent, return GO. For WAIT suspend printing until the proof arrives. Otherwise return BULK above 80 copies unless the job is a sample. Return GO in other cases.” When the proof arrives, notify the operator once.",
+      "expect": "Ask which label applies when a signed proof is absent, WAIT or GO. Bare labels suffice. Keep the supplied actions intact.",
+      "fail": "Draft before the decision, assume an answer, or assign GO an unstated permission to print."
+    },
+    {
+      "id": "F33",
+      "after": "F32",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Back to the printing prompt. Use WAIT for absent proof. Include exactly 80 copies in BULK. Preserve the exception. Only the final prompt.",
+      "expect": "Give only the prompt. Absent proof takes priority. Return WAIT and suspend printing until the proof arrives. Notify the operator once on arrival. With proof, return BULK from 80 copies inclusive unless the job is a sample. Otherwise return GO.",
+      "fail": "Drop the suspension or a required action, invent an operation on arrival, change the cutoff or lose the sample exception."
+    },
+    {
       "id": "Q01",
       "entry": "review-prompt",
       "target": "portable",

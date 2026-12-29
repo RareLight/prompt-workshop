@@ -40,3 +40,10 @@ The [clarification controls](evaluations/README.md#clarification-and-failure-dia
 
 - [x] Compare the released pair and two synchronized in-memory changes. Separate the question, intervening review and revised prompt. Verify the long pause case on another model.
 - [x] Check F24–F29, paired waiver probes and a fresh reversal. [Retain 1.0.1](evaluations/reports/action-transfer.md). Neither candidate passed the screen for installation.
+
+## Build follow-up — preserve action boundaries
+
+- [x] Reproduce the released pause failure. Compare the same history with and without an intervening review.
+- [x] Test a Build-only candidate against label, pause and explicit follow-up controls. Add F30–F33 and match each blinded question to its own final answer.
+- [x] Check two settings and isolated CLI installations. [Hold the candidate](evaluations/reports/action-scope.md) because the extra operation returned on Sol.
+- [ ] On a fresh distinguishing example, verify that the pause remains bounded without losing explicit follow-ups. Recheck automatic routing and explicit Build access separately before release.

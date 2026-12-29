@@ -29,6 +29,35 @@ class AdversarialTests(unittest.TestCase):
             record = json.loads((out / "private.json").read_text())
             self.assertEqual((record["cli"], record["command"]), (runner.cli, list(runner.command)))
 
+    def test_action_followups_preserve_blind_pairing(self):
+        for case, seed in [('F31', 0), ('F33', 1)]:
+            with self.subTest(case=case), TemporaryDirectory() as tmp:
+                root = Path(tmp).resolve()
+                out = root / "runs" / "pair"
+                replies = iter(["first question", "second question", "first draft", "second draft"])
+                runner = Mock(cli="codex 1", command=("codex", "exec"),
+                              side_effect=lambda prompt: {"response": next(replies)})
+                argv = ["adversarial.py", case, "--live", "old", "new", "--seed", str(seed),
+                        "--out", str(out)]
+                with patch("sys.argv", argv), patch("adversarial.HERE", root), patch("builtins.print"), \
+                        patch("adversarial.source", side_effect=lambda path: str(path)), \
+                        patch("adversarial.CodexRunner", return_value=runner):
+                    self.assertEqual(a.main(), 0)
+                parents = {r["arm"]: r for r in json.loads((out / "parent.json").read_text())}
+                records = json.loads((out / "private.json").read_text())["records"]
+                for label, row in zip("AB", records):
+                    question = parents[row["arm"]]["response"]
+                    self.assertEqual((out / f"{label}-parent.txt").read_text(), question)
+                    self.assertEqual((out / f"{label}.txt").read_text(), row["response"])
+                    self.assertIn(question, row["request"])
+                    self.assertNotIn(a.CASES[case]["expect"], row["request"])
+
+    def test_print_controls_vary_only_the_follow_up_duty(self):
+        plain, notify = (a.CASES[k]["request"] for k in ("F30", "F32"))
+        self.assertEqual(notify, plain + " When the proof arrives, notify the operator once.")
+        self.assertEqual(a.CASES["F31"]["request"], a.CASES["F33"]["request"])
+        self.assertEqual([a.CASES[k]["after"] for k in ("F31", "F33")], ["F30", "F32"])
+
     def test_inventory_and_invalid_variants(self):
         probes = a.load_probes()
         self.assertTrue({"F01", "F03", "F05", "F10", "D11", "D12"} <= {p["id"] for p in probes})
