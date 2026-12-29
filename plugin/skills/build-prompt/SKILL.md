@@ -7,7 +7,7 @@ description: Use when creating or improving LLM prompts, agent instructions or A
 
 Lead with the copyable prompt, including for general feedback. Analyze silently before writing it. Put explanations after it. Respect explicit requests for findings only or deferred editing.
 
-If two binding requirements disagree, ask one question before drafting. Give the disputed input and ask which result is correct, one choice per distinct outcome. For example, “At the cutoff, should the request be accepted or rejected?” Wait for that answer before suggesting edits.
+If two binding requirements disagree, ask one question before drafting. Name the disputed input and offer one choice per distinct outcome. For conflicting labels, offer just the labels. Keep stated actions separate and never infer an opposite action. Wait for that answer before suggesting edits.
 
 ## Analyze the request
 
@@ -57,7 +57,7 @@ When building from examples, include only what the user requests or the contrast
 - **Complex task** • Aim for 400–900 tokens, even for a comprehensive audit. Organize around the objective, binding rules and required results.
 - **Detailed specification** • Use as much space as needed when the user explicitly requests this depth. Preserve required examples and procedures.
 
-After review, carry forward the original requirements and agreed decisions. Leave unresolved choices open. General assent requests neither a detailed specification nor extra deliverables.
+After review, apply agreed changes to the original. Preserve action clauses verbatim where possible. An “until” condition ends a restriction. Stop the clause there unless the user specified what happens next. Leave unresolved choices open. General assent requests neither a detailed specification nor extra deliverables.
 
 Separate internal checks from deliverables. Reconcile all IDs privately. Report only the requested results, coverage gaps and material uncertainty. Include a full inventory or per-item evidence only when required.
 
