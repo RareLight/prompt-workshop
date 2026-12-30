@@ -1,6 +1,6 @@
 # Prompt Workshop 1.0.0 Implementation Plan
 
-**Status** — Released as [Prompt Workshop 1.0.0](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.0). The final build passed the six clarification controls, five T01 reviews, the follow-up and five repeated reserved comparisons. Restricted hosts may require explicit Build selection. [Release decision and evidence](../../../evaluations/reports/v1.0.0.md).
+**Status** — Released as [Prompt Workshop 1.0.0](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.0). The final build passed the six clarification controls, five T01 reviews, the follow-up and five repeated reserved comparisons. Restricted hosts may require explicit Build selection. [Release decision and evidence](../../evaluations/reports/v1.0.0.md).
 
 **Goal** — Improve the reliability of prompts produced by Build and the usefulness of findings from Review. Keep simple requests short and preserve working prompts.
 
@@ -8,7 +8,7 @@
 
 **Architecture** — Keep two Markdown skills and their existing reference files. Put automation under `evaluations/` so the installed plugin continues to write and review text without running the embedded task. Use Python 3.10+, the standard library, existing development dependencies and an explicitly selected external test runner for model trials.
 
-**Scope** — The five acceptance decisions below are the specification for this checklist. Read the [current behavior](../../../README.md), [contributor guide](../../../CONTRIBUTING.md) and [evaluation guide](../../../evaluations/README.md) before starting. Paths in the steps are relative to the Prompt Workshop repository.
+**Scope** — The five acceptance decisions below are the specification for this checklist. Read the [current behavior](../../README.md), [contributor guide](../../CONTRIBUTING.md) and [evaluation guide](../../evaluations/README.md) before starting. Paths in the steps are relative to the Prompt Workshop repository.
 
 **Execution** — Work through the checkboxes in order. For agentic implementation, use the executing-plans skill for a single implementer or subagent-driven-development for separately assigned tasks. Keep test sessions independent of the implementer.
 
@@ -34,7 +34,7 @@
 
 ### Task 1 — Freeze the baseline and the decision rules
 
-**Files** — [cases.json](../../../evaluations/cases.json), [evaluation guide](../../../evaluations/README.md), [regression guidance](../../../plugin/skills/build-prompt/references/checks/regression.md). Store raw work only under ignored `evaluations/runs/`.
+**Files** — [cases.json](../../evaluations/cases.json), [evaluation guide](../../evaluations/README.md), [regression guidance](../../plugin/skills/build-prompt/references/checks/regression.md). Store raw work only under ignored `evaluations/runs/`.
 
 - [x] Record the exact 0.9.2 source commit, plugin tree hash, model ID, runner build, tool permissions, context and generation settings. The planning checkout was `6508343`. Verify it before use and retain an unchanged copy for later paired trials.
 - [x] Run the following from the repository root with the development dependencies installed. Record the exit codes, initial case inventory and any environment failures separately.
@@ -52,7 +52,7 @@
 
 ### Task 2 — Make the comparisons reproducible
 
-**Files** — Extend `evaluations/cases.json` and `evaluations/README.md`. Add proposed `evaluations/adversarial.py`, `evaluations/test_adversarial.py` and `evaluations/adversarial_cases.json` for paired synthetic scenarios. Reuse [scope_probe.py](../../../evaluations/scope_probe.py) and [test_package.py](../../../evaluations/test_package.py). The existing package workflow already discovers evaluation tests.
+**Files** — Extend `evaluations/cases.json` and `evaluations/README.md`. Add proposed `evaluations/adversarial.py`, `evaluations/test_adversarial.py` and `evaluations/adversarial_cases.json` for paired synthetic scenarios. Reuse [scope_probe.py](../../evaluations/scope_probe.py) and [test_package.py](../../evaluations/test_package.py). The existing package workflow already discovers evaluation tests.
 
 - [x] Write failing offline tests first. Use a fake runner that records its inputs and returns fixed responses. Check that a fresh trial sees one request, the intended skill version and allowed prior turns only. Assert it never sees grading keys, counterpart answers, prior findings or the version label.
 - [x] Link each adversarial scenario to an authoring case by ID. Store a synthetic input, a single controlled variation, its expected effect or preserved behavior, and the grader to use. Reject unknown IDs, repeated variant names and missing expectations. Keep the holdout outside the development fixtures.
@@ -147,9 +147,9 @@
 - [x] Compare shorter descriptions and distinguish general feedback from explicit Review. Check prompt-first delivery, actual file reads, deferred editing, comparison, an ordinary edit and a review-to-build follow-up.
 - [x] Repeat with shell access disabled. Verify the explicit Build fallback and retain the automatic-selection miss.
 - [x] Add a temporary-profile installation and discovery check. Document how to separate guidance, routing and host failures. Recheck the final package against the pre-refinement candidate.
-- [ ] Verify automatic selection through the installed marketplace entry in a fresh desktop conversation. Follow the [host routing matrix](../../../evaluations/README.md#host-routing). The desktop-bundled app server and CLI checks are separate from this interface check.
+- [ ] Verify automatic selection through the installed marketplace entry in a fresh desktop conversation. Follow the [host routing matrix](../../evaluations/README.md#host-routing). The desktop-bundled app server and CLI checks are separate from this interface check.
 
-**Verification scope** — The [decision record](../../../evaluations/reports/v1.0.0.md) identifies the earlier 85-case comparison, prior candidate and final package by separate hashes. Final source checks covered 18 authoring replies and one comparison per reserved scenario. The behavioral CLI trials used copies of the verified skills in fresh workspaces.
+**Verification scope** — The [decision record](../../evaluations/reports/v1.0.0.md) identifies the earlier 85-case comparison, prior candidate and final package by separate hashes. Final source checks covered 18 authoring replies and one comparison per reserved scenario. The behavioral CLI trials used copies of the verified skills in fresh workspaces.
 
 ### Task 10 — Package, publish and verify
 
@@ -165,6 +165,6 @@
 - [x] In an isolated Codex profile, register the checkout with `codex plugin marketplace add "$PWD"`, install `prompt-workshop@prompt-workshop-local` and check the enabled version and installed files against `plugin/`. Smoke-test Build, Review and ordinary editing in fresh sessions.
 - [x] Review the complete diff against the baseline. Check package scope, duplicated guidance, privacy, public-safe commit metadata and release evidence. Keep the version bump off `main` until publication is authorized.
 - [x] Obtain approval to commit, push and publish Prompt Workshop 1.0.0.
-- [x] Verify publication. The [package workflow](../../../.github/workflows/package.yml) and marketplace release workflow passed. The [marketplace update](https://github.com/RareLight/plugin-marketplace/commit/494e606fbfc2dce052482f054c403c929f19041a) pinned [source commit e9f2d46](https://github.com/RareLight/prompt-workshop/tree/e9f2d4632a824cc22b72b17a7e2e8d8e222e2d85/plugin). All 44 files in the published ZIP matched that source byte for byte.
+- [x] Verify publication. The [package workflow](../../.github/workflows/package.yml) and marketplace release workflow passed. The [marketplace update](https://github.com/RareLight/plugin-marketplace/commit/494e606fbfc2dce052482f054c403c929f19041a) pinned [source commit e9f2d46](https://github.com/RareLight/prompt-workshop/tree/e9f2d4632a824cc22b72b17a7e2e8d8e222e2d85/plugin). All 44 files in the published ZIP matched that source byte for byte.
 
 **Remaining check** — Automatic selection through the desktop marketplace entry still needs verification in a fresh conversation. The installation and CLI checks did not exercise the desktop interface.

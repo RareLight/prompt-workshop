@@ -20,7 +20,7 @@ All 18 exact labels passed. These results cover settled inputs only. The offline
 
 ## Pause and reevaluation
 
-In the [marketplace handoff](https://github.com/RareLight/plugin-marketplace/blob/main/evaluations/meaning.md), the released pair twice extended a required pause into a mandatory reevaluation when the ID arrived. On both attempts it also supplied an action for CLEAR while asking the user to resolve conflicting labels.
+In the [marketplace handoff](https://github.com/RareLight/plugin-marketplace/blob/main/evaluations/reports/meaning.md), the released pair twice extended a required pause into a mandatory reevaluation when the ID arrived. On both attempts it also supplied an action for CLEAR while asking the user to resolve conflicting labels.
 
 We tried one in-memory addition after the first sentence of “Protect scope” in both copies of the shared instructions. The change added 23 words per copy.
 

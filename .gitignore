@@ -1,24 +1,16 @@
-# Python bytecode and local environments
+# Python bytecode, virtual environments and packages
 __pycache__/
 *.py[cod]
 .venv/
+.venv-*/
 venv/
-.env
-.env.*
-!.env.example
-
-# Builds and packaging
-/build/
-/dist/
-*.zip
 *.egg-info/
 .eggs/
+*.whl
+/build/
+/dist/
 
-# Local evaluation records and release archives
-/evaluations/runs/
-/archives/
-
-# Testing, coverage and code quality
+# Tests, coverage and code quality
 .pytest_cache/
 .tox/
 .nox/
@@ -30,10 +22,28 @@ htmlcov/
 .mypy_cache/
 .ruff_cache/
 
-# Local editor and operating system files
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.key
+*.p12
+*.pfx
+*.pem
+
+# Local tooling and operating system files
 .DS_Store
 ._*
 Thumbs.db
 .idea/
 .vscode/
 *.swp
+*.log
+/.superpowers/sdd/
+
+# Private evaluation runs and generated release archives
+/evaluations/runs/
+/archives/
+*.zip

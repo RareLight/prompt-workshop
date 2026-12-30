@@ -17,7 +17,7 @@ Run [label and pause](https://github.com/RareLight/plugin-marketplace/blob/73402
 | Minimal | 9,397 | Pass / pass | Fail / fail |
 | Action check | 9,423 | Pass / pass | Fail / fail |
 
-Both calibrated reviewers (gpt-6.2-astra and gpt-6.1-sol) agreed on all 18 turns including six acceptable intervening reviews. Every pause clarification inferred an action for CLEAR, and every final draft required reevaluation. The released pair repeated both issues on gpt-6.2-sol. The [installed comparison](https://github.com/RareLight/plugin-marketplace/blob/main/evaluations/selection.md) also shows that satisfying the label and threshold can coexist with an invented action. It cannot establish that the full Workshop guidance was read.
+Both calibrated reviewers (gpt-6.2-astra and gpt-6.1-sol) agreed on all 18 turns including six acceptable intervening reviews. Every pause clarification inferred an action for CLEAR, and every final draft required reevaluation. The released pair repeated both issues on gpt-6.2-sol. The [installed comparison](https://github.com/RareLight/plugin-marketplace/blob/main/evaluations/reports/selection.md) also shows that satisfying the label and threshold can coexist with an invented action. It cannot establish that the full Workshop guidance was read.
 
 ## Controls and transfer
 
