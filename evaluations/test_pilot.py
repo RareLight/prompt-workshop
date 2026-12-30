@@ -137,7 +137,7 @@ class PilotTests(unittest.TestCase):
                    for (turn,) in p.judge_controls()["judge"]]
         run = self.out / "runs" / "pilot-check"
         runner = Mock(side_effect=answers, cli="v1", command=("codex", "exec"))
-        with patch("pilot.HERE", self.out), patch("pilot.CodexRunner", return_value=runner), patch(
+        with patch("pilot.HERE", self.out), patch("pilot.CodexRunner", isolated_profiles=True, return_value=runner), patch(
                 "builtins.print"), patch("sys.argv", ["pilot.py", "--live-judge", "--run", "check",
                                                      "--limit", "1"]):
             for name in ("adversarial.py", "scope_probe.py", "adversarial_cases.json", "cases.json"):

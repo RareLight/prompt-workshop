@@ -3,7 +3,8 @@ import json
 from pathlib import Path
 
 import pilot
-from adversarial import CASES, grade
+from adversarial import CASES, grade, require_isolation
+from regression_lab.codex import CodexRunner
 from regression_lab import skills
 
 PACKAGE = Path(__file__).resolve().parents[1] / "plugin"
@@ -48,6 +49,7 @@ def offline(request):
 
 
 def arms(baseline, candidate):
+    require_isolation(CodexRunner)
     for folder in (baseline or PACKAGE, candidate):
         if folder and json.loads((folder / "plugin.json").read_text())["name"] != "prompt-workshop":
             raise ValueError("Expected a Prompt Workshop snapshot")

@@ -1,6 +1,6 @@
 # Prompt Workshop
 
-**[1.0.2](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.2)** · [Download ZIP](https://github.com/RareLight/plugin-marketplace/releases/download/prompt-workshop-v1.0.2/prompt-workshop-v1.0.2.zip) · [Evaluation report](evaluations/reports/v1.0.2.md)
+**[1.0.3](https://github.com/RareLight/plugin-marketplace/releases/tag/prompt-workshop-v1.0.3)** · [Download ZIP](https://github.com/RareLight/plugin-marketplace/releases/download/prompt-workshop-v1.0.3/prompt-workshop-v1.0.3.zip) · [Evaluation report](evaluations/reports/isolation.md)
 
 Prompt Workshop builds, adapts and reviews LLM prompts. A short edit should stay short. An agent prompt that could cause a payment or upload needs clear authority, a verifiable outcome and a recovery rule. Prompt Workshop chooses guidance by task, consequence, target and host. It produces text and proposed tests. It has no model connector, prompt database, external audit service or executable runtime component.
 
@@ -62,6 +62,8 @@ Select **Review** with `$review-prompt` or say “review only” to get feedback
 - **Check completeness.** “Can this audit claim success after skipping a batch?” Review looks for a plausible wrong answer and checks it against the original inventory, including legitimate exclusions. Build keeps coverage checks internal unless the requested output needs a full inventory. Ask for a row per item when you want that detail.
 - **Shorten safely.** “Remove repetition. Keep the waiver and the required example.” Build keeps exceptions and separate limits on reading, writing and sharing.
 - **Verify a narrow change.** “Change above 12 to 12 or higher and explain the effect.” Build returns the prompt first and can describe the changed decision separately. Ask for prompt only to omit that explanation.
+
+For comparisons, Build and Review prefer a fresh session, profile and workspace for each independent trial. Keep global preferences, project instructions, memories and prior answers out of the baseline. To measure their effect, include them explicitly in a separate matched condition. A review inside an existing chat can assess the wording but cannot clear the chat or verify independent model behavior.
 
 The skills propose checks. Running the [maintainer evaluations](evaluations/README.md#paired-adversarial-trials) is a separate, opt-in development task.
 

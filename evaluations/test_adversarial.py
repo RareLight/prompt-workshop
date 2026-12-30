@@ -10,6 +10,29 @@ import adversarial as a
 
 
 class AdversarialTests(unittest.TestCase):
+    def test_unisolated_runners_stop_before_live_calls(self):
+        import lab
+        import pilot
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp).resolve()
+            for module, args in [
+                (a, ["adversarial.py", "I03", "--live", "old", "new", "--out", str(root / "runs/pair")]),
+                (pilot, ["pilot.py", "--live-judge", "--run", "judge"]),
+                (lab, []),
+            ]:
+                with (self.subTest(module=module.__name__),
+                      patch.object(module, "CodexRunner", isolated_profiles=False) as runner,
+                      patch.object(module, "HERE", root, create=True),
+                      patch("sys.argv", args), patch("builtins.print")):
+                    with self.assertRaisesRegex(SystemExit, "isolated profiles"):
+                        if module is lab:
+                            lab.arms(None, None)
+                        else:
+                            module.main()
+                    runner.assert_not_called()
+            self.assertFalse((root / "runs").exists())
+
     def test_live_pair_uses_one_runner_and_records_execution_identity(self):
         runner = Mock(cli="codex 1", command=("codex", "exec"),
                       return_value={"response": "CLEAR"})
@@ -22,7 +45,7 @@ class AdversarialTests(unittest.TestCase):
             argv = ["adversarial.py", "F03", "--variant", "edge", "--live", str(prompt),
                     str(prompt), "--out", str(out)]
             with patch("sys.argv", argv), patch("adversarial.HERE", root), patch("builtins.print"), patch(
-                    "adversarial.CodexRunner", return_value=runner) as create:
+                    "adversarial.CodexRunner", isolated_profiles=True, return_value=runner) as create:
                 self.assertEqual(a.main(), 0)
             create.assert_called_once_with()
             self.assertEqual(runner.call_count, 2)
@@ -41,7 +64,7 @@ class AdversarialTests(unittest.TestCase):
                         "--out", str(out)]
                 with patch("sys.argv", argv), patch("adversarial.HERE", root), patch("builtins.print"), \
                         patch("adversarial.source", side_effect=lambda path: str(path)), \
-                        patch("adversarial.CodexRunner", return_value=runner):
+                        patch("adversarial.CodexRunner", isolated_profiles=True, return_value=runner):
                     self.assertEqual(a.main(), 0)
                 parents = {r["arm"]: r for r in json.loads((out / "parent.json").read_text())}
                 records = json.loads((out / "private.json").read_text())["records"]

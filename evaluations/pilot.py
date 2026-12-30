@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from adversarial import CASES, HERE, grade, load_probes
+from adversarial import CASES, HERE, grade, load_probes, require_isolation
 from regression_lab import engine, grading, replay, skills
 from regression_lab.codex import CodexRunner
 
@@ -148,6 +148,7 @@ def main():
             parser.error(str(exc))
         print(f"Verified {count} saved replies offline.")
         return 0
+    require_isolation(CodexRunner)
     runner = CodexRunner()
     summary = run(out, arms, families, runner, args.limit, runner.cli, command=runner.command)
     print(json.dumps(summary, indent=2))

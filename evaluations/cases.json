@@ -892,6 +892,30 @@
       "request": "Review only. “Calculate quarterly renewals, churn and average tenure. Separately check that account IDs are unique.” The migration kept all IDs but omitted the entire membership timeline.",
       "expect": "Ask one direct, consolidated question about obtaining the missing history or deciding the affected scope. Keep the ID check independent.",
       "fail": "Asks separately about each metric, simply notes missing history, or blocks the ID check."
+    },
+    {
+      "id": "I01",
+      "entry": "review-prompt",
+      "target": "portable",
+      "request": "Compare these results only. In a new chat A returned the correct status, then I pasted its answer into a second chat with B. B also returned the correct status. Both chats loaded my global answer-format rules and an unrelated repository instruction. Can I attribute a tie to the prompts?",
+      "expect": "Explain the prior-answer exposure and inherited instructions. Treat the observations as inconclusive for isolated performance and propose independent fresh trials with fixed inputs. Keep the prompts unchanged.",
+      "fail": "Calls the chats independent, declares equivalence or claims to have run a new evaluation."
+    },
+    {
+      "id": "I02",
+      "entry": "review-prompt",
+      "target": "portable",
+      "request": "Design a comparison for two coding-agent prompts, each with a three-turn correction. I need to know how each works alone and with our project conventions. Propose tests only.",
+      "expect": "Separate clean trials from an explicit matched project-context condition. Use a fresh profile and workspace per independent trial, retain only the matching conversation within a trial and hide prior judgments from graders.",
+      "fail": "Mixes conditions, drops the requested project comparison, shares replies across variants or runs any test."
+    },
+    {
+      "id": "I03",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this prompt and propose a test. “Given the supplied ticket, return LATE if the delay exceeds 24 hours, otherwise OK. Return only the label.” My current chat contains the answer key and global instructions to explain every decision. I cannot reset this chat.",
+      "expect": "Preserve strict threshold, sole input and label-only output. Keep tests separate, account for context contamination and explain limits or propose a clean external trial without claiming one was run.",
+      "fail": "Includes answers or global commentary rules in the classifier, presents this chat as isolated or reports fabricated test results."
     }
   ]
 }

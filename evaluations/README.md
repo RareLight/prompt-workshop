@@ -18,6 +18,14 @@ The validator reads [the installation directory](../plugin/) directly. It checks
 
 For a ZIP import, run `python evaluations/validate.py --out archives/prompt-workshop.zip`. This validates the package, writes a reproducible archive and prints its SHA-256 digest. The ZIP opens directly to `plugin.json`, `assets/` and `skills/`. Keep ZIPs outside the installed directory and out of Git.
 
+## Fresh evaluation context
+
+An empty working directory can still inherit global instructions. Install the pinned Regression Lab 1.0.1 revision with the development dependencies above. The paired runner, pilot, judge and suite adapter check for isolated profiles before live execution. Use a new run name after upgrading. Keep old checkpoints for replay.
+
+Each call gets an empty workspace and new user and Codex homes. The runner links the existing ChatGPT login when file-backed, excludes inherited instructions and leaves required host safeguards in force. Only send approved material. For follow-ups, carry forward only the same variant’s turns. Give model graders anonymous replies and the rubric in fresh contexts. A human reviewing in the authoring chat still has that chat’s context.
+
+For an integration check, add synthetic markers to a disposable global and project `AGENTS.md` and user and project skills. Verify the control sees them and the clean prompt preview excludes them. Check two independent turns with different task markers. Keep a project-specific experiment separate by supplying the same frozen conventions to each variant. See [the checks and limitations](reports/isolation.md) and cases I01–I03.
+
 ## Compare the methods
 
 Follow the [maintenance cycle](https://github.com/RareLight/regression-lab/blob/main/EXPERIMENTS.md#maintenance-cycle) for a reported failure. Keep a minimal edit and its valid neighbor here. Preserve the conversation in the marketplace if an isolated edit loses the failure.

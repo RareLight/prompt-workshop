@@ -1,5 +1,10 @@
 # Prompt Workshop release history
 
+## 1.0.3
+
+- Build and Review distinguish a fresh evaluation from an in-chat assessment. They separate intentional project context from unrelated inherited instructions.
+- Live maintainer checks require a runner with fresh profiles. See the [setup and verification notes](evaluations/README.md#fresh-evaluation-context).
+
 ## 1.0.2
 
 - Build asks which conflicting label applies without assigning an extra action to either choice.

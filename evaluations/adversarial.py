@@ -17,6 +17,12 @@ HERE = Path(__file__).resolve().parent
 CASES = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}
 
 
+def require_isolation(runner):
+    if getattr(runner, "isolated_profiles", False) is not True:
+        raise SystemExit("Live evaluation requires a Regression Lab runner with isolated profiles. "
+                         "See evaluations/README.md for setup.")
+
+
 def load_probes(rows=None):
     if rows is None:
         rows = json.loads((HERE / "adversarial_cases.json").read_text())
@@ -150,6 +156,7 @@ def main():
         return int(result["verdict"] != "pass")
     if not args.out or not args.out.resolve().is_relative_to(HERE / "runs"):
         parser.error("Choose an unused --out under evaluations/runs/")
+    require_isolation(CodexRunner)
     runner = CodexRunner()
     args.out.mkdir(parents=True, exist_ok=False)
     arms = [(f.read_text() if args.variant else source(f), {}) for f in args.live]
