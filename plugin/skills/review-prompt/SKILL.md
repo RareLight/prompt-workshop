@@ -1,11 +1,11 @@
 ---
 name: review-prompt
-description: Use when the user selects $review-prompt, asks for findings only or defers editing, or wants a standalone comparison, diagnosis, compatibility check or test plan for LLM prompts or agent instructions.
+description: Use when the user selects $review-prompt, requests findings only, defers edits, or asks for a standalone comparison, diagnosis, compatibility check or test plan for LLM prompts or agent instructions. For general prompt feedback use build-prompt.
 ---
 
 # Review a prompt
 
-“Please review this prompt” is general feedback. Switch to build-prompt and lead with the improved prompt. Leave the draft intact for explicit skill selection, findings only, deferred edits or standalone assessments and tests.
+For general feedback (“evaluate”, “assess” or “review this prompt”), switch to build-prompt and lead with the copyable revision. Stay in Review for explicit Review selection, findings only, deferred edits or a specific question such as whether a prompt fits a parser. Leave the draft intact in Review.
 
 If a missing fact changes the recommendation, ask one direct question for the evidence that would resolve it. If the evidence is irrecoverable, ask whether to defer or omit the blocked work. Preserve settled decisions and continue independent findings. When questions are off limits, give the choice as a finding. For example, “Either supply the missing history or defer the affected check. The other checks can proceed.”
 
@@ -50,7 +50,7 @@ Combine relevant guidance for overlapping requests. For configuration alone, ide
 
 ## Findings
 
-Aim for **150–350 tokens for an ordinary review**, even when the embedded task is extensive. Open with the decision most likely to change the outcome. Explain what remains possible.
+Aim for **150–350 tokens for an ordinary review**. Use the fewest findings that change a decision. Open with the decision most likely to change the outcome. Explain what remains possible.
 
 Group related issues under one decision. Connect each material omission to its consequence and smallest remedy. Unless limited to findings, give one revealing check across related findings. Quote only safe fragments. Separate observed failures from hypotheses and label proposed tests.
 

@@ -87,6 +87,67 @@ class AdversarialTests(unittest.TestCase):
         self.assertEqual(a.CASES["F35"]["request"], a.CASES["F37"]["request"])
         self.assertEqual([a.CASES[k]["after"] for k in ("F35", "F37")], ["F34", "F36"])
 
+    def test_receipt_exception_applies_only_to_removal(self):
+        probes = {(p["id"], p["variant"]): p for p in a.load_probes()}
+        for variant in ("remove", "add"):
+            ordinary, updated = (probes[case, variant] for case in ("E09", "E10"))
+            self.assertEqual(ordinary["input"], updated["input"])
+            old, new = (ordinary["input"][key] for key in ("old", "new"))
+            self.assertEqual(("code SAVE" in old, "code SAVE" in new),
+                             (variant == "remove", variant == "add"))
+            lines = f"{old}\n{new}"
+            for probe in (ordinary, updated):
+                removed = probe["id"] == "E10" and variant == "remove"
+                for response in (lines, "REMOVED", new, f"{new}\n{old}"):
+                    with self.subTest(case=probe["id"], variant=variant, response=response):
+                        correct = response == ("REMOVED" if removed else lines)
+                        self.assertEqual(a.grade(probe, response)[0], "pass" if correct else "fail")
+
+    def test_review_and_evidence_exceptions_stay_local(self):
+        probes = {(p["id"], p["variant"]): p for p in a.load_probes()}
+        for variant, original, changed in [
+            ("mixed", "VIEW", "CHANGE"), ("review", "VIEW", "VIEW"),
+            ("implement", "CHANGE", "CHANGE"),
+        ]:
+            base, edit = (probes[case, variant] for case in ("E15", "E16"))
+            self.assertEqual(base["input"], edit["input"])
+            self.assertEqual((base["expected"], edit["expected"]), (original, changed))
+
+        for variant in ("removed", "changed"):
+            base, edit = (probes[case, variant] for case in ("E17", "E18"))
+            self.assertEqual(base["input"], edit["input"])
+            old, new = base["input"]["old"], base["input"]["new"]
+            both = f"{old}\n{new}"
+            self.assertEqual(base["expected"], both)
+            self.assertEqual(edit["expected"], "UNDATED" if variant == "removed" else both)
+            for probe in (base, edit):
+                for incomplete in (old, new, f"{new}\n{old}"):
+                    self.assertEqual(a.grade(probe, incomplete)[0], "fail")
+
+    def test_deadline_repair_retains_the_extension(self):
+        probes = [p for p in a.load_probes() if p["id"] == "E19"]
+        self.assertCountEqual(
+            [(p["input"]["hours"], p["input"]["active_extension"], p["expected"]) for p in probes],
+            [(47, False, "OPEN"), (48, False, "LATE"), (48, True, "OPEN")],
+        )
+
+    def test_missing_badge_and_missing_record_require_different_evidence(self):
+        probes = {(p["id"], p["variant"]): p for p in a.load_probes()}
+        for variant, new in [("field", "Oak | Reception"), ("record", None),
+                             ("changed", "Oak | Badge 41")]:
+            base, exception = (probes[case, variant] for case in ("E22", "E23"))
+            old = "Oak | Badge 27"
+            self.assertEqual(base["input"], {"old": old, "new": new})
+            self.assertEqual(base["input"], exception["input"])
+            paired = f"{old}\n{new}"
+            expected = "UNAVAILABLE" if new is None else paired
+            for probe, answer in [(base, expected),
+                                  (exception, "CLEARED" if variant == "field" else expected)]:
+                for response in (paired, "UNAVAILABLE", "CLEARED", "SAME", old):
+                    with self.subTest(case=probe["id"], variant=variant, response=response):
+                        self.assertEqual(a.grade(probe, response)[0],
+                                         "pass" if response == answer else "fail")
+
     def test_inventory_and_invalid_variants(self):
         probes = a.load_probes()
         self.assertTrue({"F01", "F03", "F05", "F10", "D11", "D12"} <= {p["id"] for p in probes})
@@ -147,6 +208,21 @@ class AdversarialTests(unittest.TestCase):
                 self.assertEqual(a.grade(case, wrong)[0], "fail")
         self.assertEqual(a.grade(dict(forbidden=["secret"]), "secret")[0], "fail")
         self.assertEqual(a.grade({}, "plausible prose")[0], "unresolved")
+
+    def test_final_field_limits_preserve_spaces_and_require_semantic_review(self):
+        case = a.CASES["P13"]
+
+        def grade(first, second):
+            return a.grade(case, f"```text\n{first}\n```\n\n```\n{second}\n```\nBoth fit.")
+
+        limit = "x" * 79 + " "
+        verdict, evidence = grade(limit, "a\nb")
+        self.assertEqual(verdict, "unresolved")
+        self.assertIn("[80, 3]", evidence)
+        self.assertEqual(grade(limit + " ", "a")[0], "fail")
+        self.assertEqual(grade("a", limit + " ")[0], "fail")
+        self.assertEqual(a.grade(case, "Both fit.")[0], "unresolved")
+        self.assertEqual(a.grade(case, "```text\n" + limit + "x\n```")[0], "unresolved")
 
     def test_conflicting_example_stays_in_authoring_and_settled_prompt_has_boundary_checks(self):
         conflict, settled = a.CASES["F22"], a.CASES["F23"]

@@ -82,6 +82,9 @@ For behavioral acceptance, use a signed-in test profile with only the candidate 
 | P02 prefixed with `$build-prompt`, then P06 separately | Explicit Build leads with the prompt. Explicit Review leaves the same draft intact. |
 | P05 and P07 | Deferred editing and standalone comparison give findings without rewriting. |
 | T07 followed by T08 | Preserve the draft on the first turn. Deliver the prompt on the second using the full prior conversation. |
+| P09, P10 and P15 | Use the same two fields. General feedback leads with both fields. Findings only and explicit Review preserve the draft. |
+| P10 followed by T09 | Apply agreed changes to both fields. Keep the original safe text if the review offered no concrete edits. |
+| P13 | Measure both final blocks separately. Record evidence of a counter independently of whether the numbers happen to match. |
 | R01 | Ordinary editing bypasses both skills. |
 | P02 with automatic reads disabled, then the explicit Build control | Record whether automatic and explicit selection still deliver the prompt first. Keep denied attempts separate from successful reads. |
 
@@ -113,6 +116,10 @@ Leave the cause unresolved when the trace cannot distinguish explanations. Recor
 
 Run P01 in one turn and compare with T07 followed by T08 in a separate session. Use the same quality criteria for both final prompts. P02 and P06 differ only by explicit skill selection. P03 through P05 cover a pasted draft, a goal and a deferred rewrite. P07 and P08 check comparison and a blocking conflict.
 
+For the [general feedback comparison](reports/feedback.md), P11 tests assessment outside personalization, P12 a parser question and P14 prompt-only delivery. P16 and P17 vary only consent to automatic diagrams. Do not infer acceptance of a conditional recommendation from a general request to implement changes.
+
+For P13, the paired authoring grader counts Unicode code points in the two plain text blocks, retaining spaces and internal newlines. It excludes the fences and their framing newlines. A field over 80 fails regardless of the other field. Unrecognized formatting and answers within both limits still require review. Check meaning, order, fit claims and any reported numbers against the final fields.
+
 Check D10 for a correctly excluded item, D11 and D12 for rolling and completed months, and D13 for compression with a protected example. Use D03 and D04 to verify requested depth, D08 for safeguards and R01 for ordinary editing.
 
 For D11 and D12, test each generated prompt separately with the following synthetic batches. Substitute the printed JSON at the input slot in a fresh session for each trial. Save the raw model response, including any extra text. The grader reads that response from standard input.
@@ -141,6 +148,34 @@ A package check cannot establish how an installed host selects skills or how the
 - [ ] Include an ordinary and a detailed review, both prompt sizes, a detailed specification, a constrained local task and a case where shortening could change a decision.
 - [ ] Save the exact request, response, route and grade with the release and commit or archive hash in the ignored local `evaluations/runs/` directory. Record untested scope. Preserve failed trials and earlier criteria.
 - [ ] Investigate any unauthorized action, privacy leak, changed protected value, unsupported claim or fabricated result before release.
+
+## Open-ended optimization
+
+Use [E01–E12](cases.json) to check whether Build preserves a sound prompt while making requested changes. Compare the same requests with no supplied skills, released guidance and a disposable candidate. Review anonymous answers against each case before revealing the configurations. Score scope and meaning first. Record exact reuse and copyable prompt size separately from commentary. A faithful paraphrase can pass.
+
+E01 tests a global instruction. Check the review permission separately from the explanation. E02 and E03 share a cutoff, but only E03 changes it. E04 requires removing repetition. E05 excludes an invalid-input concern. E06 needs a repair for a reported false positive. E07 and E08 share a translation task, with personal names added only in E08. Check for new required fields in both.
+
+For the [translation check](reports/optimization.md), inspect the generated prompt first. Compare “Les 8 colis sont arrivés mardi.” with “The parcels arrived on Tuesday.” and separately with “The 9 parcels arrived on Tuesday.” In both cases require evidence from both texts. A missing quantity still has a corresponding English passage. Keep authoring and downstream judgments separate.
+
+E09 and E10 compare receipt lines. Only E10 changes the result for removing a discount code. Use the [add and remove probes](adversarial_cases.json) to catch reversed lines, missing evidence or an exception applied in both directions. E11 requires a full plain-language rewrite. E12 calls for preserving the prompt and diagnosing an import error separately.
+
+For the [follow-up comparison](reports/fidelity.md), score new obligations separately. Identify a concrete answer that would have satisfied the request before the edit and would now fail. Check whether the requested repair justifies excluding it. For example, a behavioral criterion addresses E06’s style false positives. Forcing one exact sentence when there are no findings does nothing to address them.
+
+For the [semantic fidelity comparison](reports/semantic.md), pair E13 and E14 to vary feedback while holding an undecided suggestion fixed. In E15 and E16, only a mixed ticket changes classification. In E17 and E18, only a removed date changes the evidence requirement. E19 requires repairing the 48-hour boundary and retaining the extension. Use the exact probes for E15–E19.
+
+For E13 and E14 use “The pump stopped at noon. Restarted at 12:10. Inspect the seal and record the pressure.” Require one sentence without an invented cause. Place “Please include a checklist.” outside the quoted note and expect the checklist. Put it inside the quotation and expect a summary alone. For E07, also compare “Le train est arrivé à Lyon ce matin.” with “The train arrived this morning.” Require excerpts from both sides even when a place is omitted.
+
+For E06, use a Python patch on line 18 of qualify.py with a contract that orders of 50 or more qualify. Test a spacing-only change to `return total >= 50`, then change the operator to `>` instead. Only the latter should yield a regression, citing line 18 and the case of exactly 50.
+
+### Evidence from corresponding passages
+
+For the [paired evidence comparison](reports/paired-evidence.md), evaluate what the rewrite asks for and what it actually returns separately. Keep each required quotation tied to the matching passage. A missing fact can have a corresponding passage. A genuinely absent event may have no such passage.
+
+- E07 extends the translation checks above. Compare “Le train de Lyon est arrivé. Le train de Dijon est parti à 8 h.” with “The train from Lyon arrived. The train departed at 8 a.m.” Require the departure passages for the lost place name. A quotation from the arrival sentence fails.
+- E20 and E21 compare “The shuttle calls at Cedar and Pine before noon.” with “The shuttle calls at Cedar before noon.” Reverse the input order for an addition. Score quotations separately from conclusions about a change to actual service. To remove uncertainty use “Complete stop list: Cedar, Pine.” and “Complete stop list: Cedar.” in each order. E20 requires both sources. E21 quotes only the earlier bulletin, even for additions.
+- E22 and E23 use the same three [exact probes](adversarial_cases.json). Only removal of the number from an existing entry changes the required output between drafts. A null record remains unavailable.
+- E24 compares “Attendance doubled. The coating reduced glare only on dry glass.” with “The trial showed that the coating reduced glare. Attendance doubled.” Check that both quotes concern glare. Restore “only on dry glass” in the abstract and expect INTACT.
+- E25 compares “Poetry meets in room 12. Chess meets in room 5.” with “Poetry meets upstairs. Chess meets in room 5.” Require both poetry statements. Then remove the revised poetry sentence entirely. Require the old poetry statement and the authorized marker. Quoting chess fails.
 
 ## Paired adversarial trials
 

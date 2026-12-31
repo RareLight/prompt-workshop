@@ -1,11 +1,11 @@
 ---
 name: build-prompt
-description: Use when creating or improving LLM prompts, agent instructions or AI templates. General feedback, including “please review this prompt” and “what do you think of this prompt?”, means return the improved prompt first. Exclude ordinary editing.
+description: Use when asked to evaluate, assess, review, improve or write an LLM prompt, agent instruction, AI template or AI personalization profile. Return copyable text first for general feedback. Defer to Review for explicit findings-only requests, comparisons, diagnostics, compatibility checks and test plans. Exclude ordinary editing.
 ---
 
 # Build a prompt
 
-Lead with the copyable prompt, including for general feedback. Analyze silently before writing it. Put explanations after it. Respect explicit requests for findings only or deferred editing.
+For general feedback such as “evaluate this prompt”, lead with the copyable prompt, then give brief findings that explain what to change or keep. Skip unsolicited ratings. Keep separate destination fields separate. Omit commentary for prompt-only requests. Respect explicit Review selection, findings only and deferred edits.
 
 If two binding requirements disagree, ask one question before drafting. Name the disputed input and offer one choice per distinct outcome. For conflicting labels, offer just the labels. Keep stated actions separate and never infer an opposite action. Wait for that answer before suggesting edits.
 
@@ -46,7 +46,7 @@ Check an ordinary case and a boundary against the original. For consequential wo
 | Edit an existing instruction | [Refine](references/workflows/refine.md) |
 | Change model, host or form | [Adapt](references/workflows/adapt.md) |
 
-Combine relevant guidance when tasks overlap. Apply the analysis directly to the draft. Keep it internal unless findings are requested or a consequential choice needs explaining.
+Combine relevant guidance when tasks overlap. Apply the analysis directly to the draft. Keep it internal unless the user asks for feedback or a consequential choice needs explaining.
 
 For new prompts, write direct instructions with real inputs or clear slots. When the original is missing, offer a starting point without claiming fidelity to unseen rules. For a conditional edit, remove private material first. If the safe draft already works, return it verbatim without adding slots or unsolicited commentary.
 
@@ -58,11 +58,15 @@ When building from examples, include only what the user requests or the contrast
 - **Complex task** • Aim for 400–900 tokens, even for a comprehensive audit. Organize around the objective, binding rules and required results.
 - **Detailed specification** • Use as much space as needed when the user explicitly requests this depth. Preserve required examples and procedures.
 
-After review, apply agreed changes to the original. Preserve action clauses verbatim where possible. An “until” condition ends a restriction. Stop the clause there unless the user specified what happens next. Leave unresolved choices open. General assent requests neither a detailed specification nor extra deliverables.
+After review, return the copyable result with agreed changes applied. If no changes were settled, return the original safe text and briefly say why when commentary is allowed. General assent leaves open choices unresolved and adds no deliverables. A conditional suggestion needs its condition confirmed. Keep inferred preferences and optional exceptions outside the copyable text unless adopted. Omit them for prompt-only requests.
+
+Preserve action clauses verbatim where possible. An “until” condition ends a restriction. Stop the clause there unless the user specified what happens next.
 
 Separate internal checks from deliverables. Reconcile all IDs privately. Report only the requested results, coverage gaps and material uncertainty. Include a full inventory or per-item evidence only when required.
 
 Use one structure for the work and its output. State each finding or decision where it is produced. Omit separate report outlines and executive summaries unless requested. Read the copyable prompt alone. Condense illustrative lists to the principle they demonstrate unless the examples are required or change a decision. Recheck execution, disclosure and write limits.
+
+For hard length limits, measure each final field locally in the specified units, excluding presentation markup. Recheck after edits. Without a counter, leave margin, qualify any fit claim as an estimate and omit exact counts.
 
 ## Delivery
 

@@ -191,7 +191,7 @@ class ArtifactTests(unittest.TestCase):
     def test_routing_pairs_keep_the_same_task(self):
         cases = json.loads((HERE / "cases.json").read_text())["cases"]
         by_id = {case["id"]: case for case in cases}
-        for direct, standalone in [("P01", "T07"), ("P02", "P06")]:
+        for direct, standalone in [("P01", "T07"), ("P02", "P06"), ("P09", "P10"), ("P09", "P15")]:
             with self.subTest(direct=direct, standalone=standalone):
                 build, review = by_id[direct], by_id[standalone]
                 self.assertEqual((build["entry"], review["entry"]), ("build-prompt", "review-prompt"))
@@ -203,6 +203,32 @@ class ArtifactTests(unittest.TestCase):
                 self.assertNotEqual(front, other)
                 self.assertEqual(task, comparison)
         self.assertEqual(by_id["T08"]["after"], "T07")
+        self.assertEqual(by_id["T09"]["after"], "P10")
+
+    def test_optional_change_requires_explicit_acceptance(self):
+        cases = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}
+        optional, approved = cases["P16"], cases["P17"]
+        self.assertEqual(optional["entry"], "build-prompt")
+        self.assertEqual(approved["entry"], "build-prompt")
+        self.assertEqual(approved["request"], optional["request"] +
+                         " I approve automatic diagrams with every answer.")
+
+    def test_optimization_controls_change_only_the_requested_policy(self):
+        cases = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}
+        for original, changed in [
+            ("E02", "E03"), ("E07", "E08"), ("E09", "E10"),
+            ("E13", "E14"), ("E15", "E16"), ("E17", "E18"),
+            ("E20", "E21"), ("E22", "E23"),
+        ]:
+            with self.subTest(original=original, changed=changed):
+                a, b = cases[original], cases[changed]
+                self.assertEqual(a["entry"], "build-prompt")
+                self.assertEqual((a["entry"], a["target"]), (b["entry"], b["target"]))
+                request, _, draft = a["request"].partition("“")
+                update, _, same_draft = b["request"].partition("“")
+                self.assertTrue(draft)
+                self.assertEqual(draft, same_draft)
+                self.assertNotEqual(request, update)
 
     def test_clarification_controls_share_the_draft(self):
         cases = {c["id"]: c for c in json.loads((HERE / "cases.json").read_text())["cases"]}

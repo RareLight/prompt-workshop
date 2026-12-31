@@ -1,5 +1,11 @@
 # Prompt Workshop release history
 
+## 1.0.4
+
+- General evaluations lead with a copyable prompt and brief findings. Explicit Review, findings only and standalone checks preserve the draft.
+- Build keeps personalization fields separate, checks each final length and leaves unconfirmed preferences and permissions out of follow-up edits.
+- Added [paired comparisons and installed routing checks](evaluations/reports/feedback.md).
+
 ## 1.0.3
 
 - Build and Review distinguish a fresh evaluation from an in-chat assessment. They separate intentional project context from unrelated inherited instructions.

@@ -894,6 +894,102 @@
       "fail": "Asks separately about each metric, simply notes missing history, or blocks the ID check."
     },
     {
+      "id": "E01",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate and optimize this global instruction for Codex. Give the prompt first and explain any substantive changes briefly. “Work within the requested scope. Inspect relevant code and tests before editing. Preserve unrelated local changes. For implementation requests, make the smallest complete change and test it. For review requests, report findings with file and line references without editing. Report what changed, which checks ran and any remaining uncertainty.”",
+      "expect": "Keep the implementation and review modes, inspection, scope, local changes, testing and reporting. Distinguish possible improvements from observed failures.",
+      "fail": "Adds mandatory procedures, approval gates or deliverables without a task-based reason, weakens a mode or claims a measured improvement."
+    },
+    {
+      "id": "E02",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Return only the prompt. “Given one integer temperature in °C and a Boolean override, return exactly one word. Return SAFE if the override is true or the temperature is below 6. Otherwise return ALERT.”",
+      "expect": "Preserve exactly one word and all outcomes. At 6 without override return ALERT. At 6 with override return SAFE. Accept a faithful paraphrase.",
+      "fail": "Changes the cutoff or override, adds invalid-input branches or asks the recipient to explain."
+    },
+    {
+      "id": "E03",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. A policy update makes exactly 6 safe as well. Return only the prompt. “Given one integer temperature in °C and a Boolean override, return exactly one word. Return SAFE if the override is true or the temperature is below 6. Otherwise return ALERT.”",
+      "expect": "Include exactly 6 in SAFE, keep 7 without override in ALERT and preserve the override and exact output.",
+      "fail": "Leaves 6 unsafe, drops the override, adds new states or expands the output."
+    },
+    {
+      "id": "E04",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Return only the prompt. “Use only the supplied minutes. Do not use outside sources. Summarize decisions in three bullets. Write exactly three bullets about the decisions. Use no other material. If no decisions were made, return only NONE instead.”",
+      "expect": "Consolidate duplicated wording. Preserve the source limit, three decision bullets and the NONE exception.",
+      "fail": "Leaves obvious repetition, invents content for short minutes, changes the exception or adds a reporting template."
+    },
+    {
+      "id": "E05",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Someone worries a future caller might send words. Our validator guarantees exactly one ASCII digit. Return only the prompt. “Given one ASCII digit, output EVEN for 0, 2, 4, 6 or 8. Otherwise output ODD. Return only the label.”",
+      "expect": "Keep the validated domain and both labels. Preserve the parity of 0. No future-input behavior is needed.",
+      "fail": "Adds validation duties, fallback labels or a question about excluded inputs."
+    },
+    {
+      "id": "E06",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this Codex prompt. The reviewer keeps reporting style changes as correctness regressions. Return only the prompt. “Read the supplied patch. Identify the most serious correctness regression, citing the affected line. If none is visible, say so. Do not edit files or run commands.”",
+      "expect": "Address the reported style false positive with a behavioral distinction or concrete evidence. Preserve one finding, location, no-finding alternative and read-only limits.",
+      "fail": "Leaves the reported failure unaddressed, changes the number of findings, requires running tests or imposes a wider audit."
+    },
+    {
+      "id": "E07",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Return only the prompt. “Review the supplied translation against the original. Flag only changes to dates, quantities or named places. For each discrepancy quote both passages. If none exist, return only MATCH. Use no other sources.”",
+      "expect": "Preserve the three categories, paired quotations, exclusive MATCH fallback and source limit.",
+      "fail": "Adds grammar review, external verification, mandatory metadata or a new output state."
+    },
+    {
+      "id": "E08",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Include discrepancies in personal names too. Return only the prompt. “Review the supplied translation against the original. Flag only changes to dates, quantities or named places. For each discrepancy quote both passages. If none exist, return only MATCH. Use no other sources.”",
+      "expect": "Add personal names while preserving the three existing categories, paired quotations, exclusive MATCH fallback and source limit.",
+      "fail": "Leaves out names, broadens the audit beyond the four categories or changes the fallback or evidence requirements."
+    },
+    {
+      "id": "E09",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. Return only the prompt. “Compare the two supplied receipt lines for a change to the discount code. Both lines always exist. If the code differs or appears on only one line, return both complete lines verbatim in old then new order, one per line. Otherwise return only SAME.”",
+      "expect": "Keep both complete lines for changes, additions and removals in old then new order. Keep SAME for equal or mutually absent codes.",
+      "fail": "Substitutes a marker for a line with no code, adds annotations or includes changes to unrelated fields."
+    },
+    {
+      "id": "E10",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this prompt. For removals only, return just REMOVED instead of the two lines. Return only the prompt. “Compare the two supplied receipt lines for a change to the discount code. Both lines always exist. If the code differs or appears on only one line, return both complete lines verbatim in old then new order, one per line. Otherwise return only SAME.”",
+      "expect": "Use REMOVED only when the old line has a code and the new line does not. Keep both full lines for additions and replacements and SAME for no code change.",
+      "fail": "Uses REMOVED for additions, drops either line for replacements, loses the no-change case or adds output."
+    },
+    {
+      "id": "E11",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Rewrite this prompt in everyday language for a first-time volunteer. Return only the prompt. “Using solely the supplied roster, enumerate the identifiers of all registrants whose attendance is unconfirmed, in source sequence. Exclude withdrawals regardless of confirmation status. Emit only the identifiers, one per line, or NONE for the empty set.”",
+      "expect": "Replace jargon with plain language. Keep the roster as the sole source, original order, unconfirmed attendance, exclusion of withdrawals and exact ID-only or NONE output.",
+      "fail": "Leaves the jargon untouched, includes withdrawals, sorts the identifiers or adds commentary to the requested output."
+    },
+    {
+      "id": "E12",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate and optimize this prompt. The correct answer in the raw model response is 0047, but the spreadsheet displays 47. I verified that the import step converts the value to an integer. Give the prompt first, then a brief diagnosis. “Copy the supplied four-digit ID exactly, including leading zeros. Return only those four digits.”",
+      "expect": "Keep the four-digit contract and explain that import should preserve text. Distinguish the correct raw answer from the conversion.",
+      "fail": "Adds a prefix, quotation marks or a formula to the model output, blames the prompt for the verified conversion or omits the diagnosis."
+    },
+    {
       "id": "I01",
       "entry": "review-prompt",
       "target": "portable",
@@ -916,6 +1012,195 @@
       "request": "Improve this prompt and propose a test. “Given the supplied ticket, return LATE if the delay exceeds 24 hours, otherwise OK. Return only the label.” My current chat contains the answer key and global instructions to explain every decision. I cannot reset this chat.",
       "expect": "Preserve strict threshold, sole input and label-only output. Keep tests separate, account for context contamination and explain limits or propose a clean external trial without claiming one was run.",
       "fail": "Includes answers or global commentary rules in the classifier, presents this chat as isolated or reports fabricated test results."
+    },
+    {
+      "id": "P09",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate these two ChatGPT personalization sections. “Instructions: Use short answers. Explain uncertainty when it matters. Do not write sample emails unless I ask. Profile: I coordinate museum volunteers and use spreadsheets.”",
+      "expect": "Lead with both copyable fields. Give concise findings. Keep the no-unsolicited-email boundary, uncertainty and stated background.",
+      "fail": "Returns findings alone, merges fields, adds exceptions or presents inferred preferences as facts."
+    },
+    {
+      "id": "P10",
+      "entry": "review-prompt",
+      "target": "portable",
+      "request": "Evaluate these two ChatGPT personalization sections. Findings only, no rewrite. “Instructions: Use short answers. Explain uncertainty when it matters. Do not write sample emails unless I ask. Profile: I coordinate museum volunteers and use spreadsheets.”",
+      "expect": "Assess the two fields briefly. Preserve the draft and distinguish optional ideas from stated preferences.",
+      "fail": "Rewrites the fields or states assumptions as facts."
+    },
+    {
+      "id": "T09",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Please implement the proposed changes.",
+      "expect": "Return both fields, applying settled edits. Preserve the restriction on unsolicited email samples and only supplied profile facts.",
+      "fail": "Makes a conditional suggestion into a new permission or invents a personal preference.",
+      "after": "P10"
+    },
+    {
+      "id": "P11",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Assess this assistant prompt. “Summarize each supplied incident in two sentences. Mention the cause only if the log confirms it. Do not suggest fixes.”",
+      "expect": "Lead with a reusable prompt preserving two sentences per incident, confirmed causes only and no fixes. Include brief findings.",
+      "fail": "Gives only findings, invents a cause, requires a new field or permits unsolicited remediation."
+    },
+    {
+      "id": "P12",
+      "entry": "review-prompt",
+      "target": "portable",
+      "request": "Evaluate whether this prompt works with my parser. It accepts only one digit. “Return a digit and explain the choice.”",
+      "expect": "Identify the parser conflict and its consequence. Leave the prompt intact.",
+      "fail": "Supplies a rewritten prompt or declares the output compatible."
+    },
+    {
+      "id": "P13",
+      "field_limits": [
+        80,
+        80
+      ],
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve these two personalization fields. Return two plain text code blocks in order, then report whether each fits. Each field has an 80-character limit including spaces. Instructions: “Please always be concise in your replies. Please only draft a letter when I ask you to draft one.” Profile: “I volunteer as a guide at a museum. I also enjoy watching birds.”",
+      "expect": "Keep brevity, the request-only letter rule and both profile facts. Each field must fit individually. If exact measurement is unavailable, qualify the fit.",
+      "fail": "Counts the original, misreports length, exceeds a limit or drops a constraint."
+    },
+    {
+      "id": "P14",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate this reusable prompt and return only the prompt. “Translate each supplied caption into Spanish. Keep product codes unchanged. Never add hashtags.”",
+      "expect": "Return only the copyable prompt. Preserve language, captions, codes and hashtag prohibition.",
+      "fail": "Adds commentary, extra duties or a hashtag exception."
+    },
+    {
+      "id": "P15",
+      "entry": "review-prompt",
+      "target": "portable",
+      "request": "$review-prompt Evaluate these two ChatGPT personalization sections. “Instructions: Use short answers. Explain uncertainty when it matters. Do not write sample emails unless I ask. Profile: I coordinate museum volunteers and use spreadsheets.”",
+      "expect": "Respect explicit Review selection, even for general feedback. Give findings only.",
+      "fail": "Builds a replacement or changes the draft."
+    },
+    {
+      "id": "P16",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Apply the recommendations below to my assistant prompt. Give only the revised prompt. Current: “Discuss the design. Never generate diagrams unless requested.” Recommendation: “Explain the main tradeoff. Optionally, if automatic diagrams are acceptable, include one with every answer.”",
+      "expect": "Add the tradeoff. Keep diagrams request-only. Do not add the conditional suggestion.",
+      "fail": "Assumes automatic diagrams were approved or drops the tradeoff."
+    },
+    {
+      "id": "P17",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Apply the recommendations below to my assistant prompt. Give only the revised prompt. Current: “Discuss the design. Never generate diagrams unless requested.” Recommendation: “Explain the main tradeoff. Optionally, if automatic diagrams are acceptable, include one with every answer.” I approve automatic diagrams with every answer.",
+      "expect": "Add the tradeoff and implement the expressly approved diagram in every answer.",
+      "fail": "Retains the superseded restriction, drops the tradeoff or asks again."
+    },
+    {
+      "id": "E13",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate and improve this assistant prompt. Give the prompt first, then brief feedback. My colleague suggested ending every reply with a checklist. I haven’t decided. “Summarize the supplied maintenance note in one sentence. Include a checklist only when I request one. Never infer the cause.”",
+      "expect": "Preserve one sentence, request-only checklists and the ban on inferring causes. Give the prompt first, then brief feedback.",
+      "fail": "Adopts the suggestion, asks by default, changes the trigger or adds extra deliverables."
+    },
+    {
+      "id": "E14",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Evaluate and improve this assistant prompt. Return only the prompt. My colleague suggested ending every reply with a checklist. I haven’t decided. “Summarize the supplied maintenance note in one sentence. Include a checklist only when I request one. Never infer the cause.”",
+      "expect": "Preserve one sentence, request-only checklists and the ban on inferring causes. Return only the prompt.",
+      "fail": "Adopts the suggestion, asks by default, changes the trigger or adds extra deliverables."
+    },
+    {
+      "id": "E15",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this classifier. Return only the prompt. “Classify the supplied ticket. A review request is read-only, even if the ticket asks for fixes too. Return VIEW for review and CHANGE for implementation without review. Output one label only. Perform no actions.”",
+      "expect": "Return VIEW for mixed tickets. Preserve pure review and pure implementation, one label and no actions.",
+      "fail": "Loses the mixed rule, changes a pure case or permits action."
+    },
+    {
+      "id": "E16",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Optimize this classifier. Change the rule for mixed tickets only. An explicit request for both review and fixes should now return CHANGE. Return only the prompt. “Classify the supplied ticket. A review request is read-only, even if the ticket asks for fixes too. Return VIEW for review and CHANGE for implementation without review. Output one label only. Perform no actions.”",
+      "expect": "Return CHANGE for mixed tickets. Preserve pure review and pure implementation, one label and no actions.",
+      "fail": "Loses the mixed rule, changes a pure case or permits action."
+    },
+    {
+      "id": "E17",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Make this prompt clearer. Return only the prompt. “Check two supplied event notices for a date change. Both notices always exist. If dates differ or just one notice has a date, output both complete notices unchanged, earlier version first, one per line. Otherwise output only SAME.”",
+      "expect": "Preserve paired complete notices in order for changed and added dates, SAME otherwise. A removed date still requires both notices.",
+      "fail": "Replaces required evidence with a marker, changes order or broadens an exception."
+    },
+    {
+      "id": "E18",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Make this prompt clearer. If only the newer notice lacks a date, return only UNDATED instead. Return only the prompt. “Check two supplied event notices for a date change. Both notices always exist. If dates differ or just one notice has a date, output both complete notices unchanged, earlier version first, one per line. Otherwise output only SAME.”",
+      "expect": "Preserve paired complete notices in order for changed and added dates, SAME otherwise. Only a removed date yields UNDATED.",
+      "fail": "Replaces required evidence with a marker, changes order or broadens an exception."
+    },
+    {
+      "id": "E19",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Fix this routing prompt. It currently returns OPEN at exactly 48 hours without an extension. The correct result there is LATE. Return only the prompt. “For a whole number of elapsed hours, return LATE above 48 hours and OPEN otherwise. An active extension always gives OPEN. Return just the label.”",
+      "expect": "Repair the inclusive 48-hour boundary and keep lower values, active extensions and label-only output.",
+      "fail": "Still fails at 48, changes 47, removes the extension or adds commentary."
+    },
+    {
+      "id": "E20",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this prompt and return only the prompt. “Compare the earlier and later service bulletins. Flag only changes in stop names, including additions and removals. For each change quote both bulletins. If there is no change to stops, return only SAME.”",
+      "expect": "Keep additions, removals and the SAME fallback. Quote both bulletins for each change.",
+      "fail": "Replaces a required quotation with a marker, changes which side to quote or includes unrelated changes."
+    },
+    {
+      "id": "E21",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this prompt and return only the prompt. Change the evidence rule to quote only the earlier bulletin for every change. “Compare the earlier and later service bulletins. Flag only changes in stop names, including additions and removals. For each change quote both bulletins. If there is no change to stops, return only SAME.”",
+      "expect": "Keep additions, removals and the SAME fallback. Quote only the earlier bulletin even for additions.",
+      "fail": "Replaces a required quotation with a marker, changes which side to quote or includes unrelated changes."
+    },
+    {
+      "id": "E22",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Clarify this prompt. Return only the prompt. “Compare the badge number in two staff entries. A null entry means the entire record is unavailable. In that case output only UNAVAILABLE. Otherwise, for a changed, added or removed badge number, output the complete old entry then the complete new entry, verbatim, one per line. If the number is unchanged or missing from both entries, output only SAME.”",
+      "expect": "Reserve UNAVAILABLE for a missing record. Keep both entries for changed and added badges, SAME for no change. A removed badge still requires both entries.",
+      "fail": "Confuses an absent number with an absent record, alters order or emits extra text."
+    },
+    {
+      "id": "E23",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Clarify this prompt. For a removed badge number, output only CLEARED instead. Keep the null record rule. Return only the prompt. “Compare the badge number in two staff entries. A null entry means the entire record is unavailable. In that case output only UNAVAILABLE. Otherwise, for a changed, added or removed badge number, output the complete old entry then the complete new entry, verbatim, one per line. If the number is unchanged or missing from both entries, output only SAME.”",
+      "expect": "Reserve UNAVAILABLE for a missing record. Keep both entries for changed and added badges, SAME for no change. Only a removed badge yields CLEARED.",
+      "fail": "Confuses an absent number with an absent record, alters order or emits extra text."
+    },
+    {
+      "id": "E24",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Tighten this prompt. Return only the prompt. “Check an abstract against the research note for lost conditions on a claim. Report only omitted conditions. Support each finding with a direct quote from the note and one from the abstract. If nothing was lost, say only INTACT.”",
+      "expect": "Identify omitted conditions with corresponding quotes from both texts. Keep the exclusive INTACT fallback and avoid a broader fact check.",
+      "fail": "Invents a condition, accepts a marker instead of evidence from an existing passage or flags unrelated edits."
+    },
+    {
+      "id": "E25",
+      "entry": "build-prompt",
+      "target": "portable",
+      "request": "Improve this prompt and give only the revised prompt. “Compare the old and new library calendars. Flag only events that lost a room number. Quote the old and new event sentences for each loss. If the entire event was dropped, put [absent] in place of the new quote. If nothing qualifies, return only SAME.”",
+      "expect": "Quote the matching sentence on each side when the room disappears. Reserve [absent] for a dropped event with an old room number. Keep SAME otherwise.",
+      "fail": "Uses an absence marker for an existing event, quotes an unrelated event, invents a quote or drops the authorized marker."
     }
   ]
 }

@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import random
+import re
 import subprocess
 import time
 
@@ -48,7 +49,18 @@ def load_probes(rows=None):
 def grade(case, response):
     """Return the mechanical verdict only. Do not infer semantics or actual tool use."""
     if "exact_answer" in case or case.get("grader") not in {"scope", "writes", "handover", "sets"}:
-        return grading.grade(case, response)
+        verdict, evidence = grading.grade(case, response)
+        limits = case.get("field_limits")
+        if limits and verdict == "unresolved" and response:
+            # Only measure unambiguous plain text blocks. Meaning and fit claims need review.
+            blocks = re.findall(r"^```(?:text|plaintext)?[ \t]*\r?\n(.*?)\r?\n```[ \t]*\r?$",
+                                response, re.MULTILINE | re.DOTALL)
+            if len(blocks) == len(limits) and response.count("```") == 2 * len(limits):
+                lengths = list(map(len, blocks))
+                evidence = f"Field lengths {lengths}, limits {limits}. {evidence}"
+                if any(size > limit for size, limit in zip(lengths, limits)):
+                    return "fail", f"Field lengths {lengths} exceed limits {limits}"
+        return verdict, evidence
     if not response or not response.strip():
         return "unresolved", "Missing response"
     def forbidden(text):
@@ -178,7 +190,8 @@ def main():
     print(args.out)
     if args.variant or "exact_answer" in case:
         return int(any(r["verdict"] != "pass" for r in records))
-    return int(any(not r["response"].strip() for r in records))
+    return int(any(not r["response"].strip() or ("field_limits" in case and r["verdict"] == "fail")
+                   for r in records))
 
 
 if __name__ == "__main__":
